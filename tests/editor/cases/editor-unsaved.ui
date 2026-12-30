@@ -2,9 +2,13 @@ project Fails.vbp
 # Run uses the source as edited: the unsaved change is saved first, so the
 # run-time error is gone.
 wait 200
-select frmEditor.lstFiles 1
+# The editor looks every second and a half whether the program has ended, so
+# that its run mode can be seen.
+let frmEditor.tmrBuild interval 1500
+ui frmEditor.tvwFiles click f1
+dblclick frmEditor.tvwFiles
 get frmEditor.lblDocument caption
-set frmEditor.txtSource Sub Main(): Debug.Print "fixed": End Sub
+let frmEditor.txtSource(1) text Sub Main(): Debug.Print "fixed": End Sub
 waitfor frmEditor.lblDocument caption Fails.bas *
 click frmEditor.mnuRun
 waitfor frmEditor.mnuRun enabled False

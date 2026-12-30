@@ -1,0 +1,12 @@
+frmOptions.txtWfc.text = 
+frmOptions.cmdOK.enabled = True
+frmOptions.lblUsed.caption = There is no such file.
+frmOptions.cmdOK.enabled = False
+frmOptions.cmdOK.enabled = True
+frmEditor.txtConsole.text = WFC Editor
+Opened Hello.vbp. Double-click a file to edit it.
+The editor uses @WORK@\Hold.bat.
+
+
+contains ../settings.ini Wfc=
+contains ../settings.ini Hold.bat

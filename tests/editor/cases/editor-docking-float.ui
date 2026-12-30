@@ -5,13 +5,15 @@ setting Layout=1/c0(r0(g2115(files) m) g1830(console))/files+console//files:9000
 # at its old place by a double click on its header, and floats again when it
 # is dropped in the middle. A layout this version cannot read is left alone.
 wait 300
-get frmEditor.picLayout left
+ui frmEditor.tvwFiles click f1
+dblclick frmEditor.tvwFiles
+get frmEditor.paneDocument1 left
 get frmEditor.paneFiles visible
 get frmEditor.paneFiles top
 contains ../settings.ini files:900000
 dblclick frmEditor.gripFiles
 wait 100
-get frmEditor.picLayout left
+get frmEditor.paneDocument1 left
 get frmEditor.paneFiles left
 get frmEditor.paneFiles width
 mousedown frmEditor.gripFiles 1 300 105
@@ -20,7 +22,7 @@ mousemove frmEditor.gripFiles 1 6000 3000
 get frmEditor.gripFiles tag
 mouseup frmEditor.gripFiles 1 6000 3000
 wait 200
-get frmEditor.picLayout left
+get frmEditor.paneDocument1 left
 get frmEditor.paneFiles left
 # Closing the window hides the panel; the View menu brings it back.
 mousedown frmEditor.gripFiles 1 2640 150

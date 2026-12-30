@@ -2,12 +2,13 @@ project Window.vbp
 # The panels take the sizes and places the mouse gives them, and have them
 # again after a restart. A panel's `Tag` says where letting it go would put it.
 wait 200
-select frmEditor.lstFiles 1
+ui frmEditor.tvwFiles click f1
+dblclick frmEditor.tvwFiles
 click frmEditor.cmdDesign
 wait 200
 get frmEditor.paneFiles width
-get frmEditor.picLayout left
-get frmEditor.picLayout width
+get frmEditor.paneDocument1 left
+get frmEditor.paneDocument1 width
 get frmEditor.paneInspector left
 get frmEditor.paneConsole height
 # The splitter right of the files: 900 more, then back with Esc.
@@ -22,7 +23,7 @@ mousedown frmEditor.wfcSplitter0 1 45 600
 mousemove frmEditor.wfcSplitter0 1 945 600
 mouseup frmEditor.wfcSplitter0 1 45 600
 get frmEditor.paneFiles width
-get frmEditor.picLayout left
+get frmEditor.paneDocument1 left
 # Never below the least width.
 mousedown frmEditor.wfcSplitter0 1 45 600
 mousemove frmEditor.wfcSplitter0 1 -9000 600
@@ -31,24 +32,24 @@ get frmEditor.paneFiles width
 # Properties to the left side, below the files; Esc cancels the first try.
 mousedown frmEditor.gripInspector 1 300 105
 mousemove frmEditor.gripInspector 1 600 105
-mousemove frmEditor.gripInspector 1 -9600 5100
+mousemove frmEditor.gripInspector 1 -9600 6300
 get frmEditor.gripInspector tag
 type frmEditor.gripInspector @ESC@
-mouseup frmEditor.gripInspector 1 -9600 5100
+mouseup frmEditor.gripInspector 1 -9600 6300
 get frmEditor.paneInspector left
 mousedown frmEditor.gripInspector 1 300 105
 mousemove frmEditor.gripInspector 1 600 105
-mousemove frmEditor.gripInspector 1 -9600 5100
-mouseup frmEditor.gripInspector 1 -9600 5100
+mousemove frmEditor.gripInspector 1 -9600 6300
+mouseup frmEditor.gripInspector 1 -9600 6300
 get frmEditor.paneInspector left
 get frmEditor.paneInspector width
 get frmEditor.vsbInspector visible
 # The console onto the files: tabs, the console in front.
 mousedown frmEditor.gripConsole 1 300 105
 mousemove frmEditor.gripConsole 1 600 105
-mousemove frmEditor.gripConsole 1 1500 -6405
+mousemove frmEditor.gripConsole 1 1500 -6960
 get frmEditor.gripConsole tag
-mouseup frmEditor.gripConsole 1 1500 -6405
+mouseup frmEditor.gripConsole 1 1500 -6960
 get frmEditor.paneConsole visible
 get frmEditor.paneFiles visible
 get frmEditor.paneConsole left
@@ -66,7 +67,8 @@ get frmEditor.paneFiles visible
 get frmEditor.paneConsole visible
 get frmEditor.paneFiles top
 get frmEditor.paneFiles height
-select frmEditor.lstFiles 1
+ui frmEditor.tvwFiles click f1
+dblclick frmEditor.tvwFiles
 click frmEditor.cmdDesign
 wait 200
 get frmEditor.paneInspector left
@@ -78,7 +80,7 @@ get frmEditor.paneConsole visible
 click frmEditor.mnuCollapseSide(0)
 get frmEditor.paneConsole visible
 get frmEditor.paneInspector visible
-get frmEditor.picLayout left
+get frmEditor.paneDocument1 left
 click frmEditor.mnuCollapseSide(0)
 get frmEditor.paneInspector visible
 # And everything where it was at first.

@@ -1,0 +1,82 @@
+project Several.vbp
+# Each file has a tab. A tab can be dragged beside the others, and unsaved
+# changes are marked and asked about when it closes.
+wait 200
+ui frmEditor.tvwFiles click f1
+dblclick frmEditor.tvwFiles
+ui frmEditor.tvwFiles click f2
+dblclick frmEditor.tvwFiles
+ui frmEditor.tvwFiles click f3
+dblclick frmEditor.tvwFiles
+wait 100
+get frmEditor.paneDocument1 visible
+get frmEditor.paneDocument2 visible
+get frmEditor.paneDocument3 visible
+let frmEditor.txtSource(3) text ' changed
+get frmEditor.lblDocument caption
+click frmEditor.mnuWindow
+get frmEditor.mnuDocument(1) caption
+get frmEditor.mnuDocument(2) caption
+get frmEditor.mnuDocument(3) caption
+get frmEditor.mnuDocument(3) checked
+# The next file, by Ctrl+F6, and one by its tab.
+click frmEditor.mnuNextDocument
+get frmEditor.lblDocument caption
+get frmEditor.paneDocument1 visible
+get frmEditor.paneDocument3 visible
+mousedown frmEditor.gripDocument1 1 2100 105
+mouseup frmEditor.gripDocument1 1 2100 105
+wait 100
+get frmEditor.lblDocument caption
+# The third beside the other two; both groups show a file then.
+click frmEditor.mnuNextDocument
+get frmEditor.lblDocument caption
+mousedown frmEditor.gripDocument3 1 2900 105
+mousemove frmEditor.gripDocument3 1 3300 105
+mousemove frmEditor.gripDocument3 1 9500 3000
+get frmEditor.gripDocument3 tag
+mouseup frmEditor.gripDocument3 1 9500 3000
+wait 200
+get frmEditor.paneDocument2 visible
+get frmEditor.paneDocument3 visible
+get frmEditor.paneDocument2 left
+get frmEditor.paneDocument3 left
+# Back among the tabs.
+mousedown frmEditor.gripDocument3 1 300 105
+mousemove frmEditor.gripDocument3 1 600 105
+mousemove frmEditor.gripDocument3 1 -3000 3000
+get frmEditor.gripDocument3 tag
+mouseup frmEditor.gripDocument3 1 -3000 3000
+wait 200
+get frmEditor.paneDocument2 visible
+get frmEditor.paneDocument3 left
+# Cancel keeps the changed file open, No gives the change up.
+answer msgbox 2
+click frmEditor.mnuClose
+get frmEditor.lblDocument caption
+answer msgbox 7
+click frmEditor.mnuClose
+wait 100
+get frmEditor.lblDocument caption
+get frmEditor.paneDocument3 visible
+# Save All saves every open file.
+let frmEditor.txtSource(1) text VERSION 5.00
+let frmEditor.txtSource(2) text ' saved
+click frmEditor.mnuSaveAll
+get frmEditor.lblDocument caption
+# The middle button closes a tab, Close All the rest.
+ui frmEditor.tvwFiles click f3
+dblclick frmEditor.tvwFiles
+wait 100
+get frmEditor.lblDocument caption
+mousedown frmEditor.gripDocument3 4 2900 105
+mouseup frmEditor.gripDocument3 4 2900 105
+wait 100
+get frmEditor.lblDocument caption
+click frmEditor.mnuCloseAll
+wait 100
+get frmEditor.lblDocument caption
+get frmEditor.mnuClose enabled
+get frmEditor.cmdDesign enabled
+contains Counter.cls Public Property Get Total
+contains SeveralMain.bas ' saved

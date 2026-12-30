@@ -133,8 +133,17 @@ Public Sub DrawCommandIcon(ByVal surface As Object, ByVal name As String, _
     unit = size \ 16
     If unit < 1 Then unit = 1
     Select Case name
-    Case "open"
-        icon = StockIcon(4, size)
+    Case "open", "folder", "project", "form", "file", "missing"
+        ' The shell's icons: an open and a closed folder, a program, a window,
+        ' a document, and a document it does not know.
+        Select Case name
+        Case "open": icon = StockIcon(4, size)
+        Case "folder": icon = StockIcon(3, size)
+        Case "project": icon = StockIcon(55, size)
+        Case "form": icon = StockIcon(2, size)
+        Case "file": icon = StockIcon(1, size)
+        Case "missing": icon = StockIcon(0, size)
+        End Select
         If icon <> 0 Then
             If enabled Then
                 Call DrawIconEx(hdc, x, y, icon, size, size, 0, 0, 3)

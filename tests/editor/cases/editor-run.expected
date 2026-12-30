@@ -10,7 +10,7 @@ frmEditor.caption = Hello - WFC Editor
 frmEditor.mnuRun.enabled = True
 frmEditor.mnuEnd.enabled = False
 frmEditor.txtConsole.text = WFC Editor
-Opened Hello.vbp
+Opened Hello.vbp. Double-click a file to edit it.
 Running Hello.vbp...
 Hello.vbp ended.
 

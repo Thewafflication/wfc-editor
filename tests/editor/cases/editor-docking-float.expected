@@ -1,11 +1,11 @@
-frmEditor.picLayout.left = 120
+frmEditor.paneDocument1.left = 120
 frmEditor.paneFiles.visible = True
 frmEditor.paneFiles.top = 0
-frmEditor.picLayout.left = 2355
+frmEditor.paneDocument1.left = 2355
 frmEditor.paneFiles.left = 120
 frmEditor.paneFiles.width = 2115
 frmEditor.gripFiles.tag = float
-frmEditor.picLayout.left = 120
+frmEditor.paneDocument1.left = 120
 frmEditor.paneFiles.left = 0
 frmEditor.paneFiles.visible = False
 frmEditor.paneFiles.visible = True

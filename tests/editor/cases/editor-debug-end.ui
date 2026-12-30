@@ -2,21 +2,22 @@ project Fails.vbp
 # Under Debug a run-time error is a break at its line; End stops the
 # program there, and a project in a folder with spaces debugs again.
 wait 200
-select frmEditor.lstFiles 1
+ui frmEditor.tvwFiles click f1
+dblclick frmEditor.tvwFiles
 click frmEditor.mnuDebug
 waitfor frmEditor caption Fails - WFC Editor [break]
 get frmEditor caption
-get frmEditor.txtSource seltext
+get frmEditor.txtSource(1) seltext
 mousedown frmEditor.picTools 1 2250 195
 mouseup frmEditor.picTools 1 2250 195
 waitfor frmEditor caption Fails - WFC Editor
 get frmEditor caption
 get frmEditor.mnuEnd enabled
-let frmEditor.txtSource selstart 63
+let frmEditor.txtSource(1) selstart 63
 click frmEditor.mnuBreakpoint
 click frmEditor.mnuDebug
 waitfor frmEditor caption Fails - WFC Editor [break]
-get frmEditor.txtSource seltext
+get frmEditor.txtSource(1) seltext
 click frmEditor.mnuEnd
 waitfor frmEditor caption Fails - WFC Editor
 get frmEditor.txtConsole text

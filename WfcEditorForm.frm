@@ -31,6 +31,25 @@ Begin VB.Form frmEditor
       Left            =   12540
       Top             =   7470
    End
+   Begin MSComctlLib.ImageList imlFiles
+      Left            =   120
+      Top             =   120
+      ImageWidth      =   16
+      ImageHeight     =   16
+      _Version        =   393216
+   End
+   Begin VB.PictureBox picIcon
+      Left            =   120
+      Top             =   120
+      Width           =   240
+      Height          =   240
+      BorderStyle     =   0
+      BackColor       =   &H80000005&
+      ScaleMode       =   3
+      AutoRedraw      =   -1
+      TabStop         =   0
+      Visible         =   0
+   End
    Begin VB.Label lblWorkspace
       Left            =   120
       Top             =   185
@@ -66,12 +85,19 @@ Begin VB.Form frmEditor
          AutoRedraw      =   -1
          TabStop         =   0
       End
-      Begin VB.ListBox lstFiles
+      Begin MSComctlLib.TreeView tvwFiles
          Left            =   0
          Top             =   360
          Width           =   2115
          Height          =   5190
          TabIndex        =   8
+         _Version        =   393217
+         HideSelection   =   0   'False
+         Indentation     =   300
+         LabelEdit       =   1
+         LineStyle       =   1
+         Style           =   7
+         Appearance      =   1
       End
       Begin VB.CommandButton cmdLink
          Left            =   0
@@ -456,6 +482,7 @@ Begin VB.Form frmEditor
       TabIndex        =   14
    End
    Begin VB.PictureBox picMargin
+      Index           =   0
       BeginProperty Font
          Name            =   "Consolas"
          Size            =   10
@@ -475,6 +502,7 @@ Begin VB.Form frmEditor
       ToolTipText     =   "Double-click a line number to set or clear a breakpoint"
    End
    Begin VB.TextBox txtSource
+      Index           =   0
       BeginProperty Font
          Name            =   "Consolas"
          Size            =   10
@@ -488,8 +516,10 @@ Begin VB.Form frmEditor
       BackColor       =   &H80000005&
       MultiLine       =   -1
       ScrollBars      =   3
+      Visible         =   0   'False
    End
    Begin VB.PictureBox picLayout
+      Index           =   0
       Left            =   2310
       Top             =   1785
       Width           =   8130
@@ -497,30 +527,7 @@ Begin VB.Form frmEditor
       TabIndex        =   16
       BackColor       =   &H00F3F3F3&
       AutoRedraw      =   -1
-   End
-   Begin VB.Label lblWfc
-      Left            =   120
-      Top             =   9540
-      Width           =   870
-      Height          =   255
-      TabIndex        =   33
-      Caption         =   "WFC exe"
-   End
-   Begin VB.TextBox txtWfc
-      Left            =   1035
-      Top             =   9480
-      Width           =   4785
-      Height          =   330
-      TabIndex        =   34
-      Text            =   "wfc.exe"
-   End
-   Begin VB.CommandButton cmdWfc
-      Left            =   5940
-      Top             =   9480
-      Width           =   915
-      Height          =   330
-      TabIndex        =   35
-      Caption         =   "Browse..."
+      Visible         =   0   'False
    End
    Begin MSComctlLib.StatusBar stsEditor
       Left            =   0
@@ -556,6 +563,14 @@ Begin VB.Form frmEditor
       Begin VB.Menu mnuSave
          Caption         =   "&Save"
          Shortcut        =   ^S
+      End
+      Begin VB.Menu mnuSaveAll
+         Caption         =   "Save A&ll"
+         Shortcut        =   ^+S
+      End
+      Begin VB.Menu mnuClose
+         Caption         =   "&Close"
+         Shortcut        =   ^{F4}
       End
       Begin VB.Menu mnuFileSeparator
          Caption         =   "-"
@@ -720,10 +735,54 @@ Begin VB.Form frmEditor
          Caption         =   "Show Ne&xt Statement"
       End
    End
+   Begin VB.Menu mnuTools
+      Caption         =   "&Tools"
+      Begin VB.Menu mnuOptions
+         Caption         =   "&Options..."
+      End
+   End
    Begin VB.Menu mnuWindow
       Caption         =   "&Window"
       Begin VB.Menu mnuNewWindow
          Caption         =   "&New Window"
+      End
+      Begin VB.Menu mnuNextDocument
+         Caption         =   "Ne&xt File"
+         Shortcut        =   ^{F6}
+      End
+      Begin VB.Menu mnuCloseAll
+         Caption         =   "&Close All Files"
+      End
+      Begin VB.Menu mnuDocumentSeparator
+         Caption         =   "-"
+         Visible         =   0   'False
+      End
+      Begin VB.Menu mnuDocument
+         Caption         =   ""
+         Index           =   0
+         Visible         =   0   'False
+      End
+   End
+   Begin VB.Menu mnuTree
+      Caption         =   "Project file"
+      Visible         =   0   'False
+      Begin VB.Menu mnuTreeOpen
+         Caption         =   "&Open"
+      End
+      Begin VB.Menu mnuTreeCode
+         Caption         =   "View &Code"
+      End
+      Begin VB.Menu mnuTreeObject
+         Caption         =   "View O&bject"
+      End
+      Begin VB.Menu mnuTreeSeparator
+         Caption         =   "-"
+      End
+      Begin VB.Menu mnuTreeAdd
+         Caption         =   "&Add File..."
+      End
+      Begin VB.Menu mnuTreeRemove
+         Caption         =   "&Remove File..."
       End
    End
 End
@@ -798,17 +857,47 @@ Private marginLine As Long
 Private sourceKnown As String
 Private showingSource As Boolean
 
+' What the editor keeps of each open file. Each has its own controls, by the
+' same index, in a panel of `docks`. The variables above, and these three
+' boxes, are those of the file in use: `UseDocument` changes places.
+Private Type DocumentInfo
+    Path As String                  ' "" when the place is free
+    Saved As String
+    Content As String
+    Shown As String
+    Undo As String
+    HasUndo As Boolean
+    Designing As Boolean
+    Picked As Long
+    Known As String
+    Margin As String
+End Type
+Private documents() As DocumentInfo
+Private documentCount As Long       ' places, free ones too
+Private current As Long             ' 0 when no file is open
+Private sourceBox As TextBox
+Private marginBox As PictureBox
+Private layoutBox As PictureBox
+Private itemsOf As Long             ' the file whose form `Items` describes
+Private borrowing As Boolean        ' another file is in use for a moment
+Private arrangingAll As Boolean
+
 Private Sub Form_Load()
     Dim path As String
+    ReDim documents(0 To 0)
+    Set sourceBox = txtSource(0)
+    Set marginBox = picMargin(0)
+    Set layoutBox = picLayout(0)
     Set toolBar = New WfcCommandBar
     Set docks = New WfcDockHost
     Set editorConsole = New WfcConsole
     docks.Attach Me, 120
+    PrepareIcons
     docks.AddPanel "files", "Project files", paneFiles, gripFiles, 1500, 1500, 2700, 5400
     docks.AddPanel "properties", "Properties", paneInspector, gripInspector, 2400, 1500, 2800, 6180
     docks.AddPanel "watch", "Watches", paneWatch, gripWatch, 1500, 1800, 4500, 5400
     docks.AddPanel "console", "Console", paneConsole, gripConsole, 2400, 1560, 7200, 3120
-    docks.Places.DockSide "files", "left", 2115
+    docks.Places.DockSide "files", "left", 2700
     docks.Places.DockSide "watch", "right", 3000
     docks.Places.DockBeside "properties", "watch", "left", 2520
     docks.Places.DockSide "console", "bottom", 1830
@@ -841,8 +930,6 @@ Private Sub Form_Load()
     lineNumbers = EditorNumber("View", "LineNumbers", 1) <> 0
     panesReady = True
     SetEditorIcon Me.hwnd
-    path = ResolveCompiler("")
-    If Len(path) > 0 Then txtWfc.Text = path
     cboParts.AddItem "CommandButton"
     cboParts.AddItem "Label"
     cboParts.AddItem "TextBox"
@@ -873,7 +960,7 @@ Private Sub Form_Resize()
 End Sub
 
 Private Sub ArrangeEditor()
-    Dim x As Long, y As Long, w As Long, h As Long, below As Long
+    Dim x As Long, y As Long, w As Long, h As Long, below As Long, room As Long
     If Not panesReady Then Exit Sub
     w = Me.ScaleWidth
     h = Me.ScaleHeight
@@ -884,36 +971,32 @@ Private Sub ArrangeEditor()
         stsEditor.Panels("message").Width = w - stsEditor.Panels("mode").Width
     End If
     h = h - stsEditor.Height
-    ' The toolbar takes a strip of its edge, then the workspace's line above
-    ' and the compiler's below, and the panels have what is left.
+    ' The toolbar takes a strip of its edge, then the line of the workspace and
+    ' the active file, and the panels have what is left.
     docks.ArrangeBars x, y, w, h
     lblWorkspace.Move x + 120, y + 185
-    txtWorkspace.Move x + 1035, y + 120, w - 1185
-    below = y + h
-    lblWfc.Move x + 120, below - 480
-    txtWfc.Move x + 1035, below - 540
-    cmdWfc.Move x + 5940, below - 540
+    below = x + w - 120 - cmdUndo.Width
+    cmdUndo.Move below, y + 120
+    cmdSource.Move below - 1035, y + 120
+    cmdDesign.Move below - 2070, y + 120
+    room = below - 2070 - x - 1155
+    lblDocument.Visible = room > 3600
+    If lblDocument.Visible Then
+        lblDocument.Move below - 2070 - 2520, y + 185, 2400
+        room = room - 2520
+    End If
+    If room < 300 Then room = 300
+    txtWorkspace.Move x + 1035, y + 120, room
     panelsX = x + 120
     panelsY = y + 615
     panelsW = w - 240
-    panelsH = h - 1290
-    ArrangePanels
+    panelsH = h - 735
+    arrangingAll = True
+    docks.ArrangePanels panelsX, panelsY, panelsW, panelsH
+    If current > 0 Then PlaceDocument current
+    arrangingAll = False
     SyncWindowMenus
     If designing Then DrawLayout
-End Sub
-
-Private Sub ArrangePanels()
-    Dim x As Long, y As Long, w As Long, h As Long
-    docks.ArrangePanels panelsX, panelsY, panelsW, panelsH
-    docks.CentreBounds x, y, w, h
-    cmdDesign.Move x, y
-    cmdSource.Move x + 1080, y
-    cmdUndo.Move x + 2160, y
-    lblDocument.Move x + 3780, y + 60
-    h = h - 435
-    If h < 240 Then h = 240
-    PlaceSource x, y + 435, w, h
-    picLayout.Move x, y + 435, w, h
 End Sub
 
 Private Sub docks_Arrange()
@@ -935,6 +1018,9 @@ Private Sub docks_PanelSized(ByVal Key As String)
     Case "properties": SizeInspector
     Case "watch": SizeWatches
     Case "console": SizeConsole
+    Case Else
+        PlaceDocument DocumentOf(Key)
+        If designing And Not arrangingAll Then DrawLayout
     End Select
 End Sub
 
@@ -942,8 +1028,8 @@ Private Sub SizeFiles()
     Dim room As Long
     room = paneFiles.ScaleHeight
     If room < 1000 Then Exit Sub
-    lstFiles.Width = paneFiles.ScaleWidth
-    lstFiles.Height = room - 760
+    tvwFiles.Width = paneFiles.ScaleWidth
+    tvwFiles.Height = room - 760
     cmdLink.Top = room - 360
     cmdUnlink.Top = cmdLink.Top
 End Sub
@@ -1057,7 +1143,7 @@ Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
         Exit Sub
     End If
     If Len(toolMode) > 0 Then EndProgram
-    If Not CanSwitch() Then
+    If Not MayCloseAll() Then
         Cancel = 1
         Exit Sub
     End If
@@ -1155,7 +1241,12 @@ Private Sub EditorStatus(ByVal text As String)
 End Sub
 
 Private Sub SyncCommands()
+    Dim i As Long
     mnuSave.Enabled = Len(activePath) > 0
+    mnuSaveAll.Enabled = mnuSave.Enabled
+    mnuClose.Enabled = mnuSave.Enabled
+    mnuCloseAll.Enabled = mnuSave.Enabled
+    mnuNextDocument.Enabled = NextDocument() <> current
     mnuUndo.Enabled = cmdUndo.Enabled
     mnuDesign.Enabled = cmdDesign.Enabled
     mnuSource.Enabled = cmdSource.Enabled
@@ -1184,7 +1275,9 @@ Private Sub SyncCommands()
     SyncWatchCommands
     mnuLineNumbers.Checked = lineNumbers
     ' The debugger names lines of the source it started with.
-    txtSource.Locked = Len(activePath) = 0 Or toolMode = "debug"
+    For i = 0 To documentCount
+        txtSource(i).Locked = i = 0 Or toolMode = "debug"
+    Next i
     toolBar.SetEnabled "save", mnuSave.Enabled
     toolBar.SetEnabled "run", mnuRun.Enabled
     toolBar.SetEnabled "build", mnuBuild.Enabled
@@ -1238,7 +1331,7 @@ Private Sub mnuNewProject_Click()
         EditorStatus FileTitle(formPath) & " already exists. Choose a different project name."
         Exit Sub
     End If
-    If Not CanSwitch() Then Exit Sub
+    If Not MayCloseAll() Then Exit Sub
     formText = StarterForm(startup)
     projectText = "Type=Exe" & vbCrLf & "Form=" & FileTitle(formPath) & vbCrLf & _
         "Startup=" & Arg(startup) & vbCrLf & "Name=" & Arg(name) & vbCrLf
@@ -1255,6 +1348,7 @@ Private Sub mnuNewProject_Click()
         EditorStatus "Could not create " & FileTitle(path) & "."
         Exit Sub
     End If
+    CloseAll
     SetWorkspace path
     LoadDocument formPath
     EditorStatus "Created " & FileTitle(path) & " and " & FileTitle(formPath) & "."
@@ -1332,7 +1426,7 @@ Private Sub toolBar_ButtonClick(ByVal Key As String)
     End Select
 End Sub
 
-Private Function PickPath(ByVal title As String, ByVal filter As String, _
+Public Function PickPath(ByVal title As String, ByVal filter As String, _
                           ByVal current As String, ByVal saveAs As Boolean, _
                           Optional ByVal suffix As String = "exe") As String
     On Error GoTo Cancelled
@@ -1362,12 +1456,16 @@ Private Sub OpenFromDialog()
     path = FullEditorPath(path)
     For i = 0 To fileCount - 1
         If LCase$(files(i)) = LCase$(path) Then
-            If path = activePath Then Exit Sub
-            If CanSwitch() Then LoadDocument path
+            LoadDocument files(i)
             Exit Sub
         End If
     Next i
-    OpenWorkspace path
+    ' A file beside the open project's own opens in a tab of its own.
+    If ExtensionOf(workspacePath) = "vbp" And ExtensionOf(path) <> "vbp" Then
+        LoadDocument path
+    Else
+        OpenWorkspace path
+    End If
 End Sub
 
 Private Function NewFormName(ByVal path As String) As String
@@ -1407,7 +1505,7 @@ Private Sub NewFormFile()
         EditorStatus "Choose an unused .frm file name."
         Exit Sub
     End If
-    If Not CanSwitch() Then Exit Sub
+    If Not SaveProjectFile() Then Exit Sub
     path = FullEditorPath(path)
     name = NewFormName(path)
     text = StarterForm(name)
@@ -1417,8 +1515,8 @@ Private Sub NewFormFile()
     End If
     If ExtensionOf(workspacePath) = "vbp" Then
         problem = AddMember(workspacePath, path, detail)
+        ReloadProjectFile
         LoadFileList
-        If Len(problem) > 0 Then AddFileToList path, FileTitle(path)
         LoadDocument path
         If Len(problem) > 0 Then
             EditorStatus "Created form. Could not add it to the project: " & problem
@@ -1454,9 +1552,16 @@ Private Sub OpenWorkspace(ByVal path As String)
         EditorStatus "Choose a readable Visual Basic project or source file."
         Exit Sub
     End If
-    If Not CanSwitch() Then Exit Sub
+    If Not MayCloseAll() Then Exit Sub
+    CloseAll
     SetWorkspace path
-    LoadDocument workspacePath
+    If ExtensionOf(path) = "vbp" Then
+        SelectFileInList
+        EditorStatus "Opened " & FileTitle(path) & ". Double-click a file to edit it."
+        ShowView False
+    Else
+        LoadDocument workspacePath
+    End If
 End Sub
 
 Private Sub SetWorkspace(ByVal path As String)
@@ -1469,25 +1574,69 @@ Private Sub SetWorkspace(ByVal path As String)
     LoadFileList
 End Sub
 
-Private Sub AddFileToList(ByVal path As String, ByVal label As String)
-    Dim i As Long
+Private Sub AddFileToList(ByVal path As String, ByVal kind As String, ByVal name As String)
+    Dim i As Long, folder As String, label As String, icon As String, item As Node
     path = FullEditorPath(path)
     For i = 0 To fileCount - 1
         If LCase$(files(i)) = LCase$(path) Then Exit Sub
     Next i
     ReDim Preserve files(0 To fileCount)
     files(fileCount) = path
+    If Len(name) = 0 Then name = ObjectName(path)
+    label = FileTitle(path)
+    If Len(name) > 0 And LCase$(name) <> LCase$(label) Then label = name & " (" & label & ")"
+    icon = IIf(kind = "form", "form", IIf(FileExists(path), "file", "missing"))
+    If fileCount = 0 Then
+        If ExtensionOf(path) = "vbp" Then icon = "project"
+        Set item = tvwFiles.Nodes.Add(, , "f0", label, icon)
+        item.Bold = icon = "project"
+        item.Expanded = True
+    Else
+        folder = "k" & FolderName(kind)
+        Set item = tvwFiles.Nodes.Add(folder, tvwChild, "f" & CStr(fileCount), label, icon)
+    End If
     fileCount = fileCount + 1
-    lstFiles.AddItem label
 End Sub
 
+' The folders of the project tree, as in VB6's Project Explorer.
+Private Function FolderName(ByVal kind As String) As String
+    Select Case kind
+    Case "form": FolderName = "Forms"
+    Case "module": FolderName = "Modules"
+    Case "class": FolderName = "Class Modules"
+    Case "user control": FolderName = "User Controls"
+    Case "property page": FolderName = "Property Pages"
+    Case "user document": FolderName = "User Documents"
+    Case "designer": FolderName = "Designers"
+    Case Else: FolderName = "Related Documents"
+    End Select
+End Function
+
+' The name an object of a source file has in the program.
+Private Function ObjectName(ByVal path As String) As String
+    Dim text As String, at As Long, last As Long
+    Const Mark As String = "Attribute VB_Name = """
+    Select Case ExtensionOf(path)
+    Case "frm", "bas", "cls", "ctl", "pag", "dob", "dsr"
+    Case Else: Exit Function
+    End Select
+    If Not FileExists(path) Then Exit Function
+    If Not ReadFileText(path, text) Then Exit Function
+    at = InStr(text, Mark)
+    If at = 0 Then Exit Function
+    at = at + Len(Mark)
+    last = InStr(at, text, """")
+    If last > at Then ObjectName = Mid$(text, at, last - at)
+End Function
+
+' The project's files under their folders. `files` has them in the order of the
+' project file, the project itself first.
 Private Sub LoadFileList()
     Dim entries() As KeyEntry, n As Long, i As Long, path As String
-    Dim kind As String, projectName As String
+    Dim kind As String, projectName As String, folder As Variant, name As String
     settingLists = True
-    lstFiles.Clear
+    tvwFiles.Nodes.Clear
     fileCount = 0
-    AddFileToList workspacePath, FileTitle(workspacePath)
     If ExtensionOf(workspacePath) = "vbp" Then
         projectName = FileTitle(workspacePath)
         n = ReadKeyFile(workspacePath, entries)
@@ -1495,56 +1644,481 @@ Private Sub LoadFileList()
             If LCase$(entries(i).Key) = "name" And Len(Unquote(entries(i).Value)) > 0 Then
                 projectName = Unquote(entries(i).Value)
             End If
-            kind = MemberKind(entries(i).Key)
-            If Len(kind) > 0 Then
-                path = ResolvePath(FolderOf(workspacePath), _
-                       Unquote(MemberFile(entries(i).Value)))
-                AddFileToList path, FileTitle(path) & "  (" & kind & ")"
-            End If
         Next i
     End If
+    AddFileToList workspacePath, "", projectName
+    For Each folder In Array("Forms", "Modules", "Class Modules", "User Controls", _
+                             "Property Pages", "User Documents", "Designers", _
+                             "Related Documents")
+        For i = 0 To n - 1
+            kind = MemberKind(entries(i).Key)
+            If Len(kind) > 0 And FolderName(kind) = folder Then
+                tvwFiles.Nodes.Add "f0", tvwChild, "k" & folder, folder, "folder"
+                Exit For
+            End If
+        Next i
+    Next folder
+    For i = 0 To n - 1
+        kind = MemberKind(entries(i).Key)
+        If Len(kind) > 0 Then
+            path = MemberFile(entries(i).Value)
+            name = ""
+            If path <> entries(i).Value And InStr(entries(i).Value, ";") > 0 Then
+                name = Trim$(Left$(entries(i).Value, InStr(entries(i).Value, ";") - 1))
+            End If
+            AddFileToList ResolvePath(FolderOf(workspacePath), Unquote(path)), kind, name
+        End If
+    Next i
+    For i = 1 To tvwFiles.Nodes.Count
+        If Left$(tvwFiles.Nodes(i).Key, 1) = "k" Then
+            tvwFiles.Nodes(i).Sorted = True
+            tvwFiles.Nodes(i).Expanded = True
+        End If
+    Next i
+    tvwFiles.Tag = TreeInWords()
     baseCaption = "WFC Editor"
     If Len(projectName) > 0 Then baseCaption = projectName & " - " & baseCaption
     ShowModeCaption
     settingLists = False
 End Sub
 
+' What the tree shows, for the tests: the project, then each folder's files.
+Private Function TreeInWords() As String
+    Dim item As Node, text As String, i As Long
+    For i = 1 To tvwFiles.Nodes.Count
+        If Left$(tvwFiles.Nodes(i).Key, 1) = "k" Or i = 1 Then
+            text = text & IIf(i = 1, "", " | ") & tvwFiles.Nodes(i).Text
+            Set item = tvwFiles.Nodes(i).Child
+            If i = 1 Then Set item = Nothing
+            Do Until item Is Nothing
+                text = text & IIf(item.Previous Is Nothing, ": ", ", ") & item.Text
+                Set item = item.Next
+            Loop
+        End If
+    Next i
+    TreeInWords = text
+End Function
+
+' The tree's pictures: icons of Windows, on its background.
+Private Sub PrepareIcons()
+    Dim name As Variant
+    For Each name In Array("project", "folder", "form", "file", "missing")
+        picIcon.Cls
+        DrawCommandIcon picIcon, CStr(name), 0, 0, 16, True
+        imlFiles.ListImages.Add , CStr(name), picIcon.Image
+    Next name
+    Set tvwFiles.ImageList = imlFiles
+End Sub
+
+' The file of the tree's selected line in `files`; -1 for a folder or nothing.
+Private Function ChosenFile() As Long
+    ChosenFile = -1
+    If tvwFiles.Nodes.Count = 0 Then Exit Function
+    If tvwFiles.SelectedItem Is Nothing Then Exit Function
+    If Left$(tvwFiles.SelectedItem.Key, 1) = "f" Then
+        ChosenFile = CLng(Mid$(tvwFiles.SelectedItem.Key, 2))
+    End If
+End Function
+
 Private Sub SelectFileInList()
     Dim i As Long
     settingLists = True
-    lstFiles.ListIndex = -1
     For i = 0 To fileCount - 1
         If LCase$(files(i)) = LCase$(activePath) Then
-            lstFiles.ListIndex = i
+            Set tvwFiles.SelectedItem = tvwFiles.Nodes("f" & CStr(i))
+            tvwFiles.SelectedItem.EnsureVisible
             Exit For
         End If
     Next i
-    cmdUnlink.Enabled = ExtensionOf(workspacePath) = "vbp" And _
-                        lstFiles.ListIndex > 0
     settingLists = False
+    SyncFileCommands
+End Sub
+
+Private Sub SyncFileCommands()
+    cmdLink.Enabled = ExtensionOf(workspacePath) = "vbp"
+    cmdUnlink.Enabled = cmdLink.Enabled And ChosenFile() > 0
     SyncCommands
 End Sub
 
-Private Sub lstFiles_Click()
-    Dim index As Long, path As String
-    If settingLists Then Exit Sub
-    index = lstFiles.ListIndex
-    If index < 0 Then Exit Sub
-    If Not IsSource(files(index)) Then
-        cmdUnlink.Enabled = index > 0
-        SyncCommands
-        EditorStatus "This project member is a binary resource."
-        Exit Sub
+Private Sub tvwFiles_NodeClick(ByVal Node As MSComctlLib.Node)
+    If Not settingLists Then SyncFileCommands
+End Sub
+
+' A double click on a file opens it; on the project or a folder, Windows opens
+' or closes the branch.
+Private Sub tvwFiles_DblClick()
+    If ChosenFile() > 0 Or fileCount = 1 Then OpenChosenFile
+End Sub
+
+Private Sub tvwFiles_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = 13 Then
+        KeyCode = 0
+        OpenChosenFile
+    ElseIf KeyCode = 46 And cmdUnlink.Enabled Then
+        cmdUnlink_Click
     End If
-    path = files(index)
-    If path <> activePath Then
-        If CanSwitch() Then LoadDocument path
+End Sub
+
+Private Sub tvwFiles_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    Dim item As Node
+    If Button <> 2 Then Exit Sub
+    Set item = tvwFiles.HitTest(X, Y)
+    If Not item Is Nothing Then Set tvwFiles.SelectedItem = item
+    SyncFileCommands
+    mnuTreeOpen.Enabled = ChosenFile() >= 0
+    mnuTreeCode.Enabled = mnuTreeOpen.Enabled
+    mnuTreeObject.Enabled = False
+    If ChosenFile() >= 0 Then
+        mnuTreeObject.Enabled = ExtensionOf(files(ChosenFile())) = "frm"
     End If
+    mnuTreeAdd.Enabled = cmdLink.Enabled
+    mnuTreeRemove.Enabled = cmdUnlink.Enabled
+    PopupMenu mnuTree
+End Sub
+
+Private Sub OpenChosenFile()
+    If ChosenFile() >= 0 Then LoadDocument files(ChosenFile())
+End Sub
+
+Private Sub mnuTreeOpen_Click()
+    OpenChosenFile
+End Sub
+
+Private Sub mnuTreeCode_Click()
+    OpenChosenFile
+    If designing Then ShowView False
+End Sub
+
+Private Sub mnuTreeObject_Click()
+    OpenChosenFile
+    If cmdDesign.Enabled Then cmdDesign_Click
+End Sub
+
+Private Sub mnuTreeAdd_Click()
+    cmdLink_Click
+End Sub
+
+Private Sub mnuTreeRemove_Click()
+    cmdUnlink_Click
+End Sub
+
+' ---- The open files: each is a document of `docks`, with controls of its own.
+
+Private Function DocumentKey(ByVal index As Long) As String
+    DocumentKey = "document" & CStr(index)
+End Function
+
+Private Function DocumentOf(ByVal key As String) As Long
+    If Left$(key, 8) = "document" Then DocumentOf = CLng(Mid$(key, 9))
+End Function
+
+' Puts the variables of the file in use away, and takes those of another.
+Private Sub UseDocument(ByVal index As Long)
+    If index <> current Then
+        documents(current).Path = activePath
+        documents(current).Saved = savedText
+        documents(current).Content = documentText
+        documents(current).Shown = sourceShown
+        documents(current).Undo = undoText
+        documents(current).HasUndo = hasUndo
+        documents(current).Designing = designing
+        documents(current).Picked = picked
+        documents(current).Known = sourceKnown
+        documents(current).Margin = marginShown
+        current = index
+        activePath = documents(current).Path
+        savedText = documents(current).Saved
+        documentText = documents(current).Content
+        sourceShown = documents(current).Shown
+        undoText = documents(current).Undo
+        hasUndo = documents(current).HasUndo
+        designing = documents(current).Designing
+        picked = documents(current).Picked
+        sourceKnown = documents(current).Known
+        marginShown = documents(current).Margin
+    End If
+    Set sourceBox = txtSource(current)
+    Set marginBox = picMargin(current)
+    Set layoutBox = picLayout(current)
+End Sub
+
+' The open file of this path, or 0.
+Private Function FindDocument(ByVal path As String) As Long
+    Dim i As Long
+    If Len(path) = 0 Then Exit Function
+    If LCase$(activePath) = LCase$(path) Then FindDocument = current: Exit Function
+    For i = 1 To documentCount
+        If i <> current And LCase$(documents(i).Path) = LCase$(path) Then FindDocument = i
+    Next i
+End Function
+
+Private Function IsOpen(ByVal index As Long) As Boolean
+    If index = current Then
+        IsOpen = index > 0 And Len(activePath) > 0
+    Else
+        IsOpen = Len(documents(index).Path) > 0
+    End If
+End Function
+
+' A place no open file has, with its controls.
+Private Function FreeDocument() As Long
+    Dim i As Long, pane As PictureBox, header As PictureBox
+    For i = 1 To documentCount
+        If Not IsOpen(i) Then FreeDocument = i: Exit Function
+    Next i
+    i = documentCount + 1
+    ReDim Preserve documents(0 To i)
+    Set pane = Controls.Add("VB.PictureBox", "paneDocument" & CStr(i))
+    pane.BorderStyle = 0
+    pane.TabStop = False
+    Set header = Controls.Add("VB.PictureBox", "gripDocument" & CStr(i), pane)
+    header.BorderStyle = 0
+    header.BackColor = gripFiles.BackColor
+    header.AutoRedraw = True
+    header.TabStop = False
+    header.Visible = True
+    Load txtSource(i)
+    Set txtSource(i).Container = pane
+    Load picMargin(i)
+    Set picMargin(i).Container = pane
+    Load picLayout(i)
+    Set picLayout(i).Container = pane
+    documentCount = i
+    docks.AddDocument DocumentKey(i), "", pane, header, 2400, 1500
+    FreeDocument = i
+End Function
+
+' Brings an open file to the front and makes it the one in use.
+Private Sub ActivateDocument(ByVal index As Long)
+    If borrowing Then Exit Sub
+    If index <> current Then
+        If index > 0 Then
+            If Not IsOpen(index) Then Exit Sub
+        End If
+        SyncSource
+        UseDocument index
+        SelectFileInList
+        SyncView
+        If designing Then RefreshLayouts
+        ShowTitle
+    End If
+    If index = 0 Then Exit Sub
+    If Not docks.IsShown(DocumentKey(index)) Then docks.SetOpen DocumentKey(index), True
+End Sub
+
+' The file's name, on its tab and beside the view buttons.
+Private Sub ShowTitle()
+    Dim title As String
+    title = FileTitle(activePath)
+    If current > 0 And SourceChanged() Then title = title & " *"
+    lblDocument.Caption = title
+    If current > 0 Then docks.SetTitle DocumentKey(current), title
+End Sub
+
+Private Function SourceChanged() As Boolean
+    SourceChanged = documentText <> savedText
+    If Not SourceChanged And Not designing Then SourceChanged = sourceBox.Text <> sourceShown
+End Function
+
+' Places the controls of a file in its panel. One that is not in use, beside
+' it or in a window of its own, is used for the moment.
+Private Sub PlaceDocument(ByVal index As Long)
+    Dim before As Long, pane As PictureBox, top As Long, width As Long, height As Long
+    If index < 1 Or index > documentCount Or borrowing Then Exit Sub
+    If Not IsOpen(index) Then Exit Sub
+    before = current
+    borrowing = True
+    UseDocument index
+    Set pane = Controls("paneDocument" & CStr(index))
+    top = docks.HeaderHeight
+    width = pane.ScaleWidth
+    height = pane.ScaleHeight - top
+    If height < 240 Then height = 240
+    sourceBox.Visible = Not designing
+    layoutBox.Visible = designing
+    PlaceSource 0, top, width, height
+    layoutBox.Move 0, top, width, height
+    If designing And index <> before Then
+        itemsOf = 0
+        If ReadLayout(documentText) Then DrawLayout
+    End If
+    UseDocument before
+    borrowing = False
+    ' The items and the frame that were drawn last are those a click asks for.
+    If designing And itemsOf <> current Then
+        Call ReadLayout(documentText)
+        itemsOf = current
+        DrawLayout
+    End If
+End Sub
+
+Private Sub docks_Activated(ByVal Key As String)
+    If DocumentOf(Key) = 0 Then Exit Sub
+    ActivateDocument DocumentOf(Key)
+    FocusDocument
+End Sub
+
+Private Sub FocusDocument()
+    On Error Resume Next
+    If designing Then layoutBox.SetFocus Else sourceBox.SetFocus
+End Sub
+
+Private Sub docks_Closing(ByVal Key As String, Cancel As Boolean)
+    If DocumentOf(Key) = 0 Then Exit Sub
+    Cancel = True
+    CloseDocument DocumentOf(Key)
+End Sub
+
+Private Sub CloseDocument(ByVal index As Long)
+    Dim i As Long
+    ActivateDocument index
+    If current <> index Or index = 0 Then Exit Sub
+    Select Case AskToSave()
+    Case vbCancel: Exit Sub
+    Case vbNo: FollowDocument documentText, savedText
+    End Select
+    DropDocument
+    For i = documentCount To 1 Step -1
+        If IsOpen(i) And docks.IsShown(DocumentKey(i)) Then index = i
+    Next i
+    If Not IsOpen(index) Then index = 0
+    If index > 0 Then
+        ActivateDocument index
+        FocusDocument
+    Else
+        SelectFileInList
+        SyncView
+        ShowTitle
+    End If
+    ArrangeEditor
+End Sub
+
+' Lets the file in use go; then none is.
+Private Sub DropDocument()
+    Dim index As Long, blank As DocumentInfo
+    index = current
+    showingSource = True
+    sourceBox.Text = ""
+    showingSource = False
+    layoutBox.Cls
+    UseDocument 0
+    documents(index) = blank
+    If itemsOf = index Then itemsOf = 0
+    docks.SetOpen DocumentKey(index), False
+End Sub
+
+Private Sub CloseAll()
+    Dim i As Long
+    For i = 1 To documentCount
+        If IsOpen(i) Then
+            UseDocument i
+            DropDocument
+        End If
+    Next i
+    ShowView False
+End Sub
+
+' Asks for each file with unsaved changes. False: the user wants to stay.
+Private Function MayCloseAll() As Boolean
+    Dim i As Long, before As Long
+    before = current
+    SyncSource
+    For i = 1 To documentCount
+        If IsOpen(i) Then
+            borrowing = True
+            UseDocument i
+            borrowing = False
+            If documentText <> savedText Then
+                UseDocument before
+                ActivateDocument i
+                If AskToSave() = vbCancel Then Exit Function
+            End If
+            UseDocument before
+        End If
+    Next i
+    MayCloseAll = True
+End Function
+
+' Yes when nothing is unsaved (any more), No to give the changes up.
+Private Function AskToSave() As Long
+    SyncSource
+    AskToSave = vbYes
+    If documentText = savedText Then Exit Function
+    AskToSave = MsgBox("Save changes to " & FileTitle(activePath) & "?", _
+                       vbYesNoCancel Or vbQuestion, "WFC Editor")
+    If AskToSave = vbYes Then
+        If Not SaveDocument() Then AskToSave = vbCancel
+    End If
+End Function
+
+Private Function NextDocument() As Long
+    Dim i As Long
+    NextDocument = current
+    For i = 1 To documentCount
+        If IsOpen((current + i - 1) Mod documentCount + 1) Then
+            NextDocument = (current + i - 1) Mod documentCount + 1
+            Exit Function
+        End If
+    Next i
+End Function
+
+Private Sub mnuClose_Click()
+    If current > 0 Then CloseDocument current
+End Sub
+
+Private Sub mnuCloseAll_Click()
+    If Not MayCloseAll() Then Exit Sub
+    CloseAll
     SelectFileInList
+    ShowTitle
+End Sub
+
+Private Sub mnuSaveAll_Click()
+    Call SaveAll
+End Sub
+
+Private Sub mnuNextDocument_Click()
+    ActivateDocument NextDocument()
+    FocusDocument
+End Sub
+
+' The Window menu lists the open files.
+Private Sub mnuWindow_Click()
+    Dim i As Long, last As Long, title As String
+    last = mnuDocument.UBound
+    For i = 1 To documentCount
+        If i > last Then Load mnuDocument(i)
+        mnuDocument(i).Visible = IsOpen(i)
+        If IsOpen(i) Then
+            title = docks.TitleOf(DocumentKey(i))
+            mnuDocument(i).Caption = Replace(title, "&", "&&")
+            mnuDocument(i).Checked = i = current
+        End If
+    Next i
+    mnuDocumentSeparator.Visible = current > 0
+End Sub
+
+Private Sub mnuDocument_Click(Index As Integer)
+    ActivateDocument Index
+    FocusDocument
+End Sub
+
+Private Sub txtSource_GotFocus(Index As Integer)
+    ActivateDocument Index
+End Sub
+
+Private Sub picLayout_GotFocus(Index As Integer)
+    ActivateDocument Index
 End Sub
 
 Private Sub LoadDocument(ByVal path As String)
-    Dim text As String
+    Dim text As String, index As Long
+    index = FindDocument(path)
+    If index > 0 Then
+        ActivateDocument index
+        FocusDocument
+        Exit Sub
+    End If
     If Not IsSource(path) Then
         EditorStatus "This project member is a binary resource."
         Exit Sub
@@ -1557,14 +2131,22 @@ Private Sub LoadDocument(ByVal path As String)
         EditorStatus "This file is not supported as text."
         Exit Sub
     End If
+    SyncSource
+    index = FreeDocument()
+    UseDocument index
     activePath = path
+    documents(index).Path = path
     savedText = text
     documentText = text
     hasUndo = False
     picked = 0
+    marginShown = ""
+    docks.SetTitle DocumentKey(index), FileTitle(path)
+    docks.Places.DockCentre DocumentKey(index)
     SelectFileInList
     EditorStatus "Opened " & FileTitle(path)
     ShowView ExtensionOf(path) = "frm"
+    FocusDocument
 End Sub
 
 Private Function WindowsLines(ByVal text As String) As String
@@ -1574,7 +2156,7 @@ End Function
 Private Sub SyncSource()
     Dim content As String
     If designing Or Len(activePath) = 0 Then Exit Sub
-    content = txtSource.Text
+    content = sourceBox.Text
     If content = sourceShown Then Exit Sub
     If LineEnding(savedText) = vbCrLf Then
         documentText = WindowsLines(content)
@@ -1584,14 +2166,17 @@ Private Sub SyncSource()
     hasUndo = False
 End Sub
 
-Private Sub txtSource_Change()
+Private Sub txtSource_Change(Index As Integer)
     Dim text As String
-    If showingSource Or Len(activePath) = 0 Or designing Then Exit Sub
+    If showingSource Or borrowing Then Exit Sub
+    If Index <> current Then ActivateDocument Index
+    If Index <> current Or Len(activePath) = 0 Or designing Then Exit Sub
     lblDocument.Caption = FileTitle(activePath) & " *"
+    docks.SetTitle DocumentKey(current), lblDocument.Caption
     If FileHasBreakpoints(FileTitle(activePath)) Then
-        text = txtSource.Text
+        text = sourceBox.Text
         If MoveBreakpoints(FileTitle(activePath), sourceKnown, text, _
-                           txtSource.SelStart + txtSource.SelLength) Then SyncCommands
+                           sourceBox.SelStart + sourceBox.SelLength) Then SyncCommands
         sourceKnown = text
     End If
     DrawMargin False
@@ -1614,28 +2199,70 @@ Private Function SaveDocument() As Boolean
             Exit Function
         End If
         savedText = documentText
+        If designing Or sourceBox.Text = WindowsLines(documentText) Then
+            sourceShown = sourceBox.Text
+        End If
         If activePath = workspacePath And ExtensionOf(workspacePath) = "vbp" Then
             LoadFileList
             SelectFileInList
         End If
         EditorStatus "Saved " & FileTitle(activePath)
     End If
-    lblDocument.Caption = FileTitle(activePath)
+    ShowTitle
     SaveDocument = True
 End Function
 
-Private Function CanSwitch() As Boolean
-    Dim choice As Integer
+' Saves every file that has changes, then uses the same one again.
+Private Function SaveAll() As Boolean
+    Dim i As Long, before As Long
+    before = current
+    SaveAll = True
     SyncSource
-    CanSwitch = True
-    If documentText <> savedText Then
-        choice = MsgBox("Save changes to " & FileTitle(activePath) & "?", _
-                        vbYesNoCancel Or vbQuestion, "WFC Editor")
-        If choice = vbYes Then CanSwitch = SaveDocument()
-        If choice = vbNo Then FollowDocument documentText, savedText
-        If choice = vbCancel Then CanSwitch = False
-    End If
+    For i = 1 To documentCount
+        If SaveAll And IsOpen(i) Then
+            borrowing = True
+            UseDocument i
+            If documentText <> savedText Then SaveAll = SaveDocument()
+            UseDocument before
+            borrowing = False
+        End If
+    Next i
+    SelectFileInList
+    ShowTitle
 End Function
+
+' Before the project file changes on the disk: what the user wrote in it.
+Private Function SaveProjectFile() As Boolean
+    Dim before As Long
+    SaveProjectFile = True
+    If FindDocument(workspacePath) = 0 Then Exit Function
+    before = current
+    SyncSource
+    borrowing = True
+    UseDocument FindDocument(workspacePath)
+    SaveProjectFile = SaveDocument()
+    UseDocument before
+    borrowing = False
+    ShowTitle
+End Function
+
+' And after it: its text on the disk.
+Private Sub ReloadProjectFile()
+    Dim before As Long, text As String
+    If FindDocument(workspacePath) = 0 Then Exit Sub
+    If Not ReadFileText(workspacePath, text) Then Exit Sub
+    before = current
+    SyncSource
+    borrowing = True
+    UseDocument FindDocument(workspacePath)
+    savedText = text
+    documentText = text
+    hasUndo = False
+    ShowSource
+    UseDocument before
+    borrowing = False
+    ShowTitle
+End Sub
 
 Private Sub SaveActiveFile()
     If Len(activePath) > 0 Then Call SaveDocument
@@ -1646,18 +2273,18 @@ Private Sub cmdLink_Click()
     path = PickPath("Add an existing project member", _
         "Project members|*.frm;*.bas;*.cls;*.ctl;*.res|All files|*.*", "", False)
     If Len(path) = 0 Then Exit Sub
-    If Not SaveDocument() Then Exit Sub
+    If Not SaveProjectFile() Then Exit Sub
     problem = AddMember(workspacePath, path, detail)
     AfterProjectEdit problem, detail
 End Sub
 
 Private Sub cmdUnlink_Click()
     Dim path As String, problem As String, detail As String
-    If lstFiles.ListIndex < 1 Then Exit Sub
-    path = files(lstFiles.ListIndex)
+    If ChosenFile() < 1 Then Exit Sub
+    path = files(ChosenFile())
     If MsgBox("Remove this entry from the project?", vbYesNo Or vbQuestion, _
               "WFC Editor") <> vbYes Then Exit Sub
-    If Not SaveDocument() Then Exit Sub
+    If Not SaveProjectFile() Then Exit Sub
     problem = RemoveMember(workspacePath, path, detail)
     AfterProjectEdit problem, detail
 End Sub
@@ -1667,9 +2294,7 @@ Private Sub AfterProjectEdit(ByVal problem As String, ByVal detail As String)
         EditorStatus problem
         Exit Sub
     End If
-    If activePath = workspacePath Then
-        LoadDocument workspacePath
-    End If
+    ReloadProjectFile
     LoadFileList
     SelectFileInList
     EditorStatus detail
@@ -1677,15 +2302,31 @@ End Sub
 
 Private Sub ShowView(ByVal wantDesign As Boolean)
     designing = wantDesign
-    txtSource.Visible = Not designing
-    picLayout.Visible = designing
+    SyncView
+    If designing Then
+        RefreshLayouts
+    ElseIf current > 0 Then
+        ShowSource
+    End If
+    ArrangeEditor
+    ShowTitle
+End Sub
+
+Private Sub ShowSource()
+    showingSource = True
+    sourceBox.Text = WindowsLines(documentText)
+    showingSource = False
+    sourceShown = sourceBox.Text
+    sourceKnown = sourceShown
+End Sub
+
+' The commands and panels that go with the view of the file in use.
+Private Sub SyncView()
     docks.SetAvailable "properties", designing
     cmdUndo.Enabled = designing And hasUndo
     cmdSource.Enabled = Len(activePath) > 0 And designing
     cmdDesign.Enabled = ExtensionOf(activePath) = "frm" And Not designing
-    cmdLink.Enabled = ExtensionOf(workspacePath) = "vbp"
-    cmdUnlink.Enabled = cmdLink.Enabled And lstFiles.ListIndex > 0
-    SyncCommands
+    SyncFileCommands
     If designing Then
         stsEditor.Panels("mode").Text = "Design"
     ElseIf Len(activePath) > 0 Then
@@ -1693,21 +2334,10 @@ Private Sub ShowView(ByVal wantDesign As Boolean)
     Else
         stsEditor.Panels("mode").Text = ""
     End If
-    If designing Then
-        RefreshLayouts
-    Else
-        showingSource = True
-        txtSource.Text = WindowsLines(documentText)
-        showingSource = False
-        sourceShown = txtSource.Text
-        sourceKnown = sourceShown
-    End If
-    ArrangeEditor
-    lblDocument.Caption = FileTitle(activePath)
-    If documentText <> savedText Then lblDocument.Caption = lblDocument.Caption & " *"
 End Sub
 
 Private Sub cmdDesign_Click()
+    If current = 0 Then Exit Sub
     SyncSource
     ShowView True
 End Sub
@@ -1720,6 +2350,7 @@ Private Sub RefreshLayouts()
     Dim i As Long, label As String, parent As Long, depth As Long
     settingLists = True
     lstObjects.Clear
+    itemsOf = current
     If ReadLayout(documentText) Then
         For i = 0 To ItemCount - 1
             parent = Items(i).Parent
@@ -1812,18 +2443,18 @@ Private Sub DrawPlaceholder(ByVal id As Long, ByVal x As Double, ByVal y As Doub
             note = "Unsupported " & note
         End If
     End Select
-    picLayout.Line (x, y)-(x + w, y + h), &HF9F5F0, BF
-    picLayout.Line (x, y)-(x + w, y + h), &H9C8F81, B
+    layoutBox.Line (x, y)-(x + w, y + h), &HF9F5F0, BF
+    layoutBox.Line (x, y)-(x + w, y + h), &H9C8F81, B
     capacity = Int(w / 105)
-    picLayout.CurrentX = x + 45
-    picLayout.CurrentY = y + 15
+    layoutBox.CurrentX = x + 45
+    layoutBox.CurrentY = y + 15
     If h >= 315 Then
-        picLayout.Print RTrim$(Left$(label, capacity))
-        picLayout.CurrentX = x + 45
-        picLayout.CurrentY = y + 200
-        picLayout.Print RTrim$(Left$(note, capacity))
+        layoutBox.Print RTrim$(Left$(label, capacity))
+        layoutBox.CurrentX = x + 45
+        layoutBox.CurrentY = y + 200
+        layoutBox.Print RTrim$(Left$(note, capacity))
     Else
-        picLayout.Print RTrim$(Left$(label & " | " & note, capacity))
+        layoutBox.Print RTrim$(Left$(label & " | " & note, capacity))
     End If
 End Sub
 
@@ -1834,7 +2465,7 @@ Private Sub DrawLayout()
     Dim selectionW As Double, selectionH As Double
     Dim trays As Long, columns As Long, room As Double, pixelX As Double, pixelY As Double
     Dim left As Long, top As Long, right As Long, bottom As Long, framed As Boolean
-    picLayout.Cls
+    layoutBox.Cls
     If ItemCount = 0 Then Exit Sub
     pixelX = Screen.TwipsPerPixelX
     pixelY = Screen.TwipsPerPixelY
@@ -1843,7 +2474,7 @@ Private Sub DrawLayout()
     If w <= 0 Then w = 4800
     If h <= 0 Then h = 3600
     framed = MakeFrame(hwnd, activePath, CLng(w / pixelX), CLng(h / pixelY))
-    picLayout.Tag = IIf(framed, FrameSummary(), "no frame")
+    layoutBox.Tag = IIf(framed, FrameSummary(), "no frame")
     If framed Then
         ' Windows does not make a window narrower than its title bar needs.
         If FrameWide * pixelX > w + pixelX Then w = FrameWide * pixelX
@@ -1851,16 +2482,16 @@ Private Sub DrawLayout()
     For i = 1 To ItemCount - 1
         If InComponentTray(i) Then trays = trays + 1
     Next i
-    columns = Int((picLayout.ScaleWidth - Margin) / 2280)
+    columns = Int((layoutBox.ScaleWidth - Margin) / 2280)
     If columns < 1 Then columns = 1
-    room = picLayout.ScaleHeight - 2 * Margin
+    room = layoutBox.ScaleHeight - 2 * Margin
     If trays > 0 Then room = room - 180 - ((trays + columns - 1) \ columns) * 525
-    If room < picLayout.ScaleHeight / 2 Then room = picLayout.ScaleHeight / 2
+    If room < layoutBox.ScaleHeight / 2 Then room = layoutBox.ScaleHeight / 2
     scaleFactor = 1
     x = w + (FrameLeft + FrameRight) * pixelX
     y = h + (FrameTop + FrameBottom) * pixelY
-    If x > picLayout.ScaleWidth - 2 * Margin Then
-        scaleFactor = (picLayout.ScaleWidth - 2 * Margin) / x
+    If x > layoutBox.ScaleWidth - 2 * Margin Then
+        scaleFactor = (layoutBox.ScaleWidth - 2 * Margin) / x
     End If
     If y * scaleFactor > room Then scaleFactor = room / y
     If scaleFactor <= 0 Then Exit Sub
@@ -1872,10 +2503,10 @@ Private Sub DrawLayout()
     formBottom = clientY + h
     frameEndX = formRight + CLng(FrameRight * scaleFactor) * pixelX
     frameEndY = formBottom + CLng(FrameBottom * scaleFactor) * pixelY
-    picLayout.Line (clientX, clientY)-(formRight - pixelX, formBottom - pixelY), _
+    layoutBox.Line (clientX, clientY)-(formRight - pixelX, formBottom - pixelY), _
         WindowsFormColor(), BF
     If framed Then
-        DrawFrame picLayout.hdc, CLng(clientX / pixelX), CLng(clientY / pixelY), _
+        DrawFrame layoutBox.hdc, CLng(clientX / pixelX), CLng(clientY / pixelY), _
                   CLng(w / pixelX), CLng(h / pixelY), scaleFactor
     End If
     trays = 0
@@ -1900,7 +2531,7 @@ Private Sub DrawLayout()
             y = clientY + Items(i).AbsY * scaleFactor
             w = Items(i).W * scaleFactor
             h = Items(i).H * scaleFactor
-            If Not PaintNativePreview(picLayout, activePath, i, x, y, w, h, clientX, _
+            If Not PaintNativePreview(layoutBox, activePath, i, x, y, w, h, clientX, _
                                       clientY, formRight, formBottom, scaleFactor) Then
                 DrawPlaceholder i, x, y, w, h
             End If
@@ -1914,14 +2545,14 @@ Private Sub DrawLayout()
         x = clientX - CLng(FrameLeft * scaleFactor) * pixelX - pixelX
         y = clientY - CLng(FrameTop * scaleFactor) * pixelY - pixelY
         If framed Then
-            picLayout.Line (x, y)-(frameEndX, frameEndY), FrameOutline, B
+            layoutBox.Line (x, y)-(frameEndX, frameEndY), FrameOutline, B
             If FrameRounded Then
-                RoundCorners picLayout.hdc, CLng(x / pixelX), CLng(y / pixelY), _
+                RoundCorners layoutBox.hdc, CLng(x / pixelX), CLng(y / pixelY), _
                              CLng(frameEndX / pixelX), CLng(frameEndY / pixelY), _
-                             PreviewColor(picLayout.BackColor), scaleFactor / pixelX
+                             PreviewColor(layoutBox.BackColor), scaleFactor / pixelX
             End If
         Else
-            picLayout.Line (x, y)-(frameEndX, frameEndY), &H605448, B
+            layoutBox.Line (x, y)-(frameEndX, frameEndY), &H605448, B
         End If
     End If
     If picked = 0 Then
@@ -1929,14 +2560,14 @@ Private Sub DrawLayout()
         DrawHandle (clientX + formRight) / 2, frameEndY
         DrawHandle frameEndX, frameEndY
     ElseIf selectionW > 0 Then
-        picLayout.Line (selectionX, selectionY)- _
+        layoutBox.Line (selectionX, selectionY)- _
             (selectionX + selectionW, selectionY + selectionH), &HA16A13, B
     End If
 End Sub
 
 ' A selected form has handles where the pointer can resize it.
 Private Sub DrawHandle(ByVal x As Double, ByVal y As Double)
-    picLayout.Line (x - 15, y - 45)-(x + 75, y + 45), &HA16A13, BF
+    layoutBox.Line (x - 15, y - 45)-(x + 75, y + 45), &HA16A13, BF
 End Sub
 
 ' The edge of the form's window at a point: 1 right, 2 bottom, 3 both.
@@ -1951,9 +2582,9 @@ End Function
 
 ' The outline that follows the pointer; drawing it again takes it away.
 Private Sub DrawSizeOutline()
-    picLayout.DrawMode = 6
-    picLayout.Line (Margin, Margin)-(outlineX, outlineY), , B
-    picLayout.DrawMode = 13
+    layoutBox.DrawMode = 6
+    layoutBox.Line (Margin, Margin)-(outlineX, outlineY), , B
+    layoutBox.DrawMode = 13
 End Sub
 
 Private Sub MoveSizeOutline(ByVal x As Single, ByVal y As Single)
@@ -1968,9 +2599,10 @@ Private Sub MoveSizeOutline(ByVal x As Single, ByVal y As Single)
     outlineY = y
 End Sub
 
-Private Sub picLayout_MouseDown(Button As Integer, Shift As Integer, _
+Private Sub picLayout_MouseDown(Index As Integer, Button As Integer, Shift As Integer, _
                                 X As Single, Y As Single)
     Dim i As Long, tx As Double, ty As Double, chosen As Long
+    ActivateDocument Index
     If Button <> 1 Or scaleFactor <= 0 Or ItemCount = 0 Then Exit Sub
     tx = (X - clientX) / scaleFactor
     ty = (Y - clientY) / scaleFactor
@@ -2013,9 +2645,10 @@ Private Sub PickObject(ByVal id As Long)
     DrawLayout
 End Sub
 
-Private Sub picLayout_MouseMove(Button As Integer, Shift As Integer, _
+Private Sub picLayout_MouseMove(Index As Integer, Button As Integer, Shift As Integer, _
                                 X As Single, Y As Single)
     Dim edge As Long
+    If Index <> current Then Exit Sub
     If resizing <> 0 And Button = 1 Then
         DrawSizeOutline
         MoveSizeOutline frameEndX + X - startX, frameEndY + Y - startY
@@ -2030,7 +2663,7 @@ Private Sub picLayout_MouseMove(Button As Integer, Shift As Integer, _
     Case 2: edge = 7
     Case 3: edge = 8
     End Select
-    If picLayout.MousePointer <> edge Then picLayout.MousePointer = edge
+    If layoutBox.MousePointer <> edge Then layoutBox.MousePointer = edge
 End Sub
 
 ' The client size the outline stands for, in whole pixels.
@@ -2050,9 +2683,10 @@ Private Function SizedHeight() As String
     If (resizing And 2) = 0 Or CLng(SizedHeight) < 1 Then SizedHeight = CStr(Items(0).H)
 End Function
 
-Private Sub picLayout_MouseUp(Button As Integer, Shift As Integer, _
+Private Sub picLayout_MouseUp(Index As Integer, Button As Integer, Shift As Integer, _
                               X As Single, Y As Single)
     Dim changed As String, dx As Long, dy As Long
+    If Index <> current Then Exit Sub
     If resizing <> 0 Then
         DrawSizeOutline
         MoveSizeOutline frameEndX + X - startX, frameEndY + Y - startY
@@ -2094,7 +2728,7 @@ Private Sub tmrMenu_Timer()
     If Not MenuBarArea(id, left, top, right, bottom) Then Exit Sub
     x = CLng(clientX / Screen.TwipsPerPixelX + left * scaleFactor)
     y = CLng(clientY / Screen.TwipsPerPixelY + bottom * scaleFactor)
-    ScreenPoint picLayout.hwnd, x, y
+    ScreenPoint layoutBox.hwnd, x, y
     id = ChooseFromMenu(hwnd, id, x, y)
     If id > 0 Then ShowClickProcedure id
 End Sub
@@ -2128,10 +2762,10 @@ Private Sub ShowClickProcedure(ByVal id As Long)
     Do While Mid$(source, at + 1, 1) = " "
         at = at + 1
     Loop
-    txtSource.SelStart = at
-    txtSource.SelLength = 0
+    sourceBox.SelStart = at
+    sourceBox.SelLength = 0
     On Error Resume Next
-    txtSource.SetFocus
+    sourceBox.SetFocus
 End Sub
 
 ' Where the procedure's line starts to name it, or 0.
@@ -2317,10 +2951,21 @@ Private Sub cmdUndo_Click()
     ShowView True
 End Sub
 
-Private Sub cmdWfc_Click()
-    Dim path As String
-    path = PickPath("Choose WFC", "Programs|*.exe", "", False)
-    If Len(path) > 0 Then txtWfc.Text = path
+' The compiler and debugger: the one chosen in Tools > Options, or the wfc.exe
+' that belongs to this editor.
+Private Function Compiler() As String
+    Compiler = ResolveCompiler(EditorSetting("Tools", "Wfc", ""))
+    If Len(Compiler) = 0 Then
+        EditorStatus "Cannot find wfc.exe. Choose it in Tools > Options."
+    End If
+End Function
+
+Private Sub mnuOptions_Click()
+    frmOptions.Show vbModal, Me
+    If frmOptions.Accepted Then
+        EditorStatus "The editor uses " & frmOptions.Chosen & "."
+    End If
+    Unload frmOptions
 End Sub
 
 Private Function Arg(ByVal value As String) As String
@@ -2328,15 +2973,9 @@ Private Function Arg(ByVal value As String) As String
 End Function
 
 Private Function ToolForTarget() As String
-    Dim tool As String
     If Len(runTarget) = 0 Then Exit Function
-    If Not SaveDocument() Then Exit Function
-    tool = ResolveCompiler(txtWfc.Text)
-    If Len(tool) = 0 Then
-        EditorStatus "Cannot find wfc.exe. Select it using Browse."
-    Else
-        ToolForTarget = tool
-    End If
+    If Not SaveAll() Then Exit Function
+    ToolForTarget = Compiler()
 End Function
 
 ' Starts wfc with `arguments` in the project's folder; its output streams to
@@ -2516,7 +3155,7 @@ End Sub
 ' The line of the source caret, counted from 1.
 Private Function CaretLine() As Long
     Dim before As String, at As Long
-    before = Left$(txtSource.Text, txtSource.SelStart)
+    before = Left$(sourceBox.Text, sourceBox.SelStart)
     CaretLine = 1
     at = InStr(before, vbLf)
     Do While at > 0
@@ -2540,7 +3179,7 @@ Private Sub ToggleBreakpointAt(ByVal line As Long)
     found = FindBreakpoint(FileTitle(activePath), line)
     If found < 0 Then
         AddBreakpoint FileTitle(activePath), line
-        sourceKnown = txtSource.Text
+        sourceKnown = sourceBox.Text
         EditorStatus "Breakpoint set at " & where & "."
         SendDebugger "break " & where
     Else
@@ -2568,20 +3207,20 @@ Private Sub PlaceSource(ByVal x As Long, ByVal y As Long, _
         side = MarginWidth()
         If side > width \ 2 Then side = 0
     End If
-    If side > 0 Then picMargin.Move x, y, side, height
-    txtSource.Move x + side, y, width - side, height
-    picMargin.Visible = side > 0
-    tmrMargin.Enabled = side > 0
+    If side > 0 Then marginBox.Move x, y, side, height
+    sourceBox.Move x + side, y, width - side, height
+    marginBox.Visible = side > 0
+    If side > 0 Then tmrMargin.Enabled = True
     If side > 0 Then DrawMargin True
 End Sub
 
 ' Room for the marker and at least three digits, in twips.
 Private Function MarginWidth() As Long
     Dim digits As Long
-    digits = Len(CStr(SourceLineCount(txtSource.hwnd)))
+    digits = Len(CStr(SourceLineCount(sourceBox.hwnd)))
     If digits < 3 Then digits = 3
-    MarginWidth = (picMargin.TextWidth(String$(digits, "0")) + _
-                   picMargin.TextHeight("0") + 8) * Screen.TwipsPerPixelX
+    MarginWidth = (marginBox.TextWidth(String$(digits, "0")) + _
+                   marginBox.TextHeight("0") + 8) * Screen.TwipsPerPixelX
 End Function
 
 ' Draws the numbers of the lines in view, the breakpoints, and an arrow at
@@ -2592,9 +3231,9 @@ Private Sub DrawMargin(ByVal always As Boolean)
     Dim first As Long, count As Long, top As Long, step As Long, bottom As Long
     Dim row As Long, y As Long, i As Long, state As String, name As String
     Dim current As Long, digit As String, r As Long, middle As Long
-    If Not picMargin.Visible Then Exit Sub
-    SourceView txtSource.hwnd, picMargin.hwnd, first, count, top, step, bottom
-    If step <= 0 Then step = picMargin.TextHeight("0")
+    If Not marginBox.Visible Then Exit Sub
+    SourceView sourceBox.hwnd, marginBox.hwnd, first, count, top, step, bottom
+    If step <= 0 Then step = marginBox.TextHeight("0")
     If step <= 0 Then Exit Sub
     name = FileTitle(activePath)
     If debugPaused And LCase$(name) = LCase$(debugFile) Then current = debugLine
@@ -2605,24 +3244,24 @@ Private Sub DrawMargin(ByVal always As Boolean)
     Next i
     If state = marginShown And Not always Then Exit Sub
     marginShown = state
-    If Abs(picMargin.Width - MarginWidth()) >= Screen.TwipsPerPixelX Then
-        ArrangeEditor
+    If Abs(marginBox.Width - MarginWidth()) >= Screen.TwipsPerPixelX Then
+        PlaceSource 0, marginBox.Top, marginBox.Width + sourceBox.Width, sourceBox.Height
         Exit Sub
     End If
-    picMargin.Cls
+    marginBox.Cls
     row = first
     y = top
     r = step \ 3
     Do While row <= count And y < bottom
         digit = CStr(row)
-        picMargin.CurrentX = picMargin.ScaleWidth - picMargin.TextWidth(digit) - 4
-        picMargin.CurrentY = y
-        picMargin.Print digit;
+        marginBox.CurrentX = marginBox.ScaleWidth - marginBox.TextWidth(digit) - 4
+        marginBox.CurrentY = y
+        marginBox.Print digit;
         middle = y + step \ 2
         If FindBreakpoint(name, row) >= 0 Then
-            picMargin.FillStyle = 0
-            picMargin.FillColor = &H2020C0
-            picMargin.Circle (r + 4, middle), r + 1, &H2020C0
+            marginBox.FillStyle = 0
+            marginBox.FillColor = &H2020C0
+            marginBox.Circle (r + 4, middle), r + 1, &H2020C0
         End If
         If row = current Then DrawArrow 5, middle, r - 1
         row = row + 1
@@ -2635,30 +3274,44 @@ Private Sub DrawArrow(ByVal x As Long, ByVal middle As Long, ByVal r As Long)
     Dim i As Long, half As Long
     half = r \ 2
     If half < 1 Then half = 1
-    picMargin.Line (x, middle - half)-(x + r, middle + half), &H40D0F0, BF
+    marginBox.Line (x, middle - half)-(x + r, middle + half), &H40D0F0, BF
     For i = 0 To r
-        picMargin.Line (x + r + i, middle - r + i)-(x + r + i, middle + r - i + 1), _
+        marginBox.Line (x + r + i, middle - r + i)-(x + r + i, middle + r - i + 1), _
                        &H40D0F0
     Next i
 End Sub
 
 Private Sub tmrMargin_Timer()
-    DrawMargin False
+    Dim i As Long, before As Long, some As Boolean
+    If borrowing Then Exit Sub
+    before = current
+    borrowing = True
+    For i = 1 To documentCount
+        If IsOpen(i) And picMargin(i).Visible And docks.IsShown(DocumentKey(i)) Then
+            UseDocument i
+            DrawMargin False
+            some = True
+        End If
+    Next i
+    UseDocument before
+    borrowing = False
+    If Not some Then tmrMargin.Enabled = False
 End Sub
 
-Private Sub picMargin_MouseDown(Button As Integer, Shift As Integer, _
+Private Sub picMargin_MouseDown(Index As Integer, Button As Integer, Shift As Integer, _
                                 X As Single, Y As Single)
     Dim first As Long, count As Long, top As Long, step As Long, bottom As Long
     marginLine = 0
+    ActivateDocument Index
     If Button <> 1 Then Exit Sub
-    SourceView txtSource.hwnd, picMargin.hwnd, first, count, top, step, bottom
-    If step <= 0 Then step = picMargin.TextHeight("0")
+    SourceView sourceBox.hwnd, marginBox.hwnd, first, count, top, step, bottom
+    If step <= 0 Then step = marginBox.TextHeight("0")
     If Y < top Or step <= 0 Then Exit Sub
     marginLine = first + Int((Y - top) / step)
     If marginLine > count Then marginLine = 0
 End Sub
 
-Private Sub picMargin_DblClick()
+Private Sub picMargin_DblClick(Index As Integer)
     If marginLine > 0 Then ToggleBreakpointAt marginLine
 End Sub
 
@@ -2709,11 +3362,8 @@ End Sub
 Private Sub OpenShell(ByVal index As Long)
     Dim tool As String, folder As String, shell As WfcTerminal
     If index >= ShellCount() Then Exit Sub
-    tool = ResolveCompiler(txtWfc.Text)
-    If Len(tool) = 0 Then
-        EditorStatus "Cannot find wfc.exe. Select it using Browse."
-        Exit Sub
-    End If
+    tool = Compiler()
+    If Len(tool) = 0 Then Exit Sub
     folder = FolderOf(workspacePath)
     If Len(folder) = 0 Then folder = Environ$("USERPROFILE")
     Set shell = New WfcTerminal
@@ -2896,13 +3546,13 @@ End Function
 Private Function ExpressionAtCaret() As String
     Dim text As String, first As Long, last As Long
     If designing Or Len(activePath) = 0 Then Exit Function
-    text = Trim$(txtSource.SelText)
+    text = Trim$(sourceBox.SelText)
     If Len(text) > 0 Then
         If InStr(text, vbLf) = 0 Then ExpressionAtCaret = text
         Exit Function
     End If
-    text = txtSource.Text
-    first = txtSource.SelStart + 1
+    text = sourceBox.Text
+    first = sourceBox.SelStart + 1
     last = first
     Do While first > 1
         If Not Mid$(text, first - 1, 1) Like "[A-Za-z0-9_.]" Then Exit Do
@@ -3156,23 +3806,40 @@ Private Sub WatchDebugger(ByVal output As String)
     Loop
 End Sub
 
+' The source of the file the program stands in, as the VB6 IDE shows it.
+Private Sub ShowDebugFile()
+    Dim i As Long
+    If LCase$(FileTitle(activePath)) <> LCase$(debugFile) Then
+        For i = fileCount - 1 To 0 Step -1
+            If LCase$(FileTitle(files(i))) = LCase$(debugFile) Then
+                LoadDocument files(i)
+                Exit For
+            End If
+        Next i
+    ElseIf current > 0 Then
+        ActivateDocument current
+    End If
+    If designing And LCase$(FileTitle(activePath)) = LCase$(debugFile) Then ShowView False
+End Sub
+
 ' Break mode: the status bar names the line, and the source shows it
-' selected when that file is open.
+' selected.
 Private Sub ShowBreak()
     Dim i As Long, start As Long
+    ShowDebugFile
     EditorStatus "Paused at " & debugFile & ":" & CStr(debugLine) & "."
     If Len(activePath) = 0 Or designing Then Exit Sub
     If LCase$(FileTitle(activePath)) <> LCase$(debugFile) Then Exit Sub
     start = 1
     For i = 2 To debugLine
-        start = InStr(start, txtSource.Text, vbLf)
+        start = InStr(start, sourceBox.Text, vbLf)
         If start = 0 Then Exit Sub
         start = start + 1
     Next i
-    i = InStr(start, txtSource.Text, vbCr)
-    If i = 0 Then i = Len(txtSource.Text) + 1
-    txtSource.SelStart = start - 1
-    txtSource.SelLength = i - start
+    i = InStr(start, sourceBox.Text, vbCr)
+    If i = 0 Then i = Len(sourceBox.Text) + 1
+    sourceBox.SelStart = start - 1
+    sourceBox.SelLength = i - start
 End Sub
 
 Private Sub tmrBuild_Timer()

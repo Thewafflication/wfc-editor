@@ -1,0 +1,6 @@
+Type=Exe
+Form=SeveralForm.frm
+Module=SeveralMain; SeveralMain.bas
+Class=Counter; Counter.cls
+Startup="Sub Main"
+Name="Several"

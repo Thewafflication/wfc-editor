@@ -6,17 +6,17 @@ frmEditor.mnuBuild.enabled = False
 frmEditor.mnuDebug.caption = &Continue
 frmEditor.mnuStepInto.enabled = True
 frmEditor.mnuEnd.enabled = True
-frmEditor.txtSource.seltext = total = total + i
-frmEditor.txtSource.seltext = Next i
-frmEditor.txtSource.seltext = total = total + i
-frmEditor.txtSource.seltext = Next i
-frmEditor.txtSource.seltext = Twice total
-frmEditor.txtSource.seltext = Debug.Print "twice"; n * 2
-frmEditor.txtSource.seltext = Debug.Print "total"; total
+frmEditor.txtSource(1).seltext = total = total + i
+frmEditor.txtSource(1).seltext = Next i
+frmEditor.txtSource(1).seltext = total = total + i
+frmEditor.txtSource(1).seltext = Next i
+frmEditor.txtSource(1).seltext = Twice total
+frmEditor.txtSource(1).seltext = Debug.Print "twice"; n * 2
+frmEditor.txtSource(1).seltext = Debug.Print "total"; total
 frmEditor.mnuStepInto.enabled = False
 frmEditor.mnuRun.enabled = True
 frmEditor.txtConsole.text = WFC Editor
-Opened Steps.vbp
+Opened Steps.vbp. Double-click a file to edit it.
 Opened Steps.bas
 Breakpoint set at Steps.bas:5.
 Debugging Steps.vbp...

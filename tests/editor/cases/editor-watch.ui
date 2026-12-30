@@ -3,8 +3,9 @@ project Steps.vbp
 # why, and others are added, changed and removed while the program stands.
 wait 200
 get frmEditor.paneWatch visible
-select frmEditor.lstFiles 1
-let frmEditor.txtSource selstart 111
+ui frmEditor.tvwFiles click f1
+dblclick frmEditor.tvwFiles
+let frmEditor.txtSource(1) selstart 111
 click frmEditor.mnuAddWatch
 wait 100
 get frmEditor.paneWatch visible
@@ -18,7 +19,7 @@ wait 100
 ui frmEditor.lvwWatch click 1
 get frmEditor.lvwWatch tooltiptext
 get frmEditor.cmdWatchRemove enabled
-let frmEditor.txtSource selstart 111
+let frmEditor.txtSource(1) selstart 111
 click frmEditor.mnuBreakpoint
 click frmEditor.mnuDebug
 waitfor frmEditor caption Steps - WFC Editor [break]
@@ -39,7 +40,7 @@ ui frmEditor.lvwWatch click 2
 get frmEditor.lvwWatch tooltiptext
 ui frmEditor.lvwWatch click 3
 get frmEditor.lvwWatch tooltiptext
-let frmEditor.txtSource selstart 111
+let frmEditor.txtSource(1) selstart 111
 click frmEditor.mnuQuickWatch
 wait 700
 ui frmEditor.lvwWatch click 1

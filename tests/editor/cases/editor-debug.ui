@@ -4,9 +4,10 @@ project Steps.vbp
 # reaches the debugger, and Step Out of Sub Main runs it to its end.
 wait 200
 get frmEditor.mnuStepInto enabled
-select frmEditor.lstFiles 1
+ui frmEditor.tvwFiles click f1
+dblclick frmEditor.tvwFiles
 get frmEditor.lblDocument caption
-let frmEditor.txtSource selstart 101
+let frmEditor.txtSource(1) selstart 101
 click frmEditor.mnuBreakpoint
 mousedown frmEditor.picTools 1 1890 195
 mouseup frmEditor.picTools 1 1890 195
@@ -17,7 +18,7 @@ get frmEditor.mnuBuild enabled
 get frmEditor.mnuDebug caption
 get frmEditor.mnuStepInto enabled
 get frmEditor.mnuEnd enabled
-get frmEditor.txtSource seltext
+get frmEditor.txtSource(1) seltext
 mousedown frmEditor.picTools 1 1890 195
 mouseup frmEditor.picTools 1 1890 195
 wait 1500
@@ -29,28 +30,28 @@ wait 500
 click frmEditor.mnuBreakpoint
 click frmEditor.mnuStepOver
 waitfor frmEditor caption Steps - WFC Editor [break]
-waitfor frmEditor.txtSource selstart 128
-get frmEditor.txtSource seltext
+waitfor frmEditor.txtSource(1) selstart 128
+get frmEditor.txtSource(1) seltext
 click frmEditor.mnuStepOver
 waitfor frmEditor caption Steps - WFC Editor [break]
-waitfor frmEditor.txtSource selstart 101
-get frmEditor.txtSource seltext
+waitfor frmEditor.txtSource(1) selstart 101
+get frmEditor.txtSource(1) seltext
 click frmEditor.mnuStepOver
 waitfor frmEditor caption Steps - WFC Editor [break]
-waitfor frmEditor.txtSource selstart 128
-get frmEditor.txtSource seltext
+waitfor frmEditor.txtSource(1) selstart 128
+get frmEditor.txtSource(1) seltext
 click frmEditor.mnuStepOver
 waitfor frmEditor caption Steps - WFC Editor [break]
-waitfor frmEditor.txtSource selstart 140
-get frmEditor.txtSource seltext
+waitfor frmEditor.txtSource(1) selstart 140
+get frmEditor.txtSource(1) seltext
 click frmEditor.mnuStepInto
 waitfor frmEditor caption Steps - WFC Editor [break]
-waitfor frmEditor.txtSource selstart 231
-get frmEditor.txtSource seltext
+waitfor frmEditor.txtSource(1) selstart 231
+get frmEditor.txtSource(1) seltext
 click frmEditor.mnuStepOut
 waitfor frmEditor caption Steps - WFC Editor [break]
-waitfor frmEditor.txtSource selstart 157
-get frmEditor.txtSource seltext
+waitfor frmEditor.txtSource(1) selstart 157
+get frmEditor.txtSource(1) seltext
 click frmEditor.mnuStepOut
 waitfor frmEditor caption Steps - WFC Editor
 get frmEditor.mnuStepInto enabled

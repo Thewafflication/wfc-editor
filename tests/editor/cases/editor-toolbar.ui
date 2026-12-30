@@ -12,8 +12,9 @@ mouseup frmEditor.picTools 1 9000 9000
 mousedown frmEditor.picTools 1 1890 195
 get frmEditor.picTools tooltiptext
 mouseup frmEditor.picTools 1 9000 9000
-select frmEditor.lstFiles 1
-let frmEditor.txtSource selstart 111
+ui frmEditor.tvwFiles click f1
+dblclick frmEditor.tvwFiles
+let frmEditor.txtSource(1) selstart 111
 mousedown frmEditor.picTools 1 2730 195
 mouseup frmEditor.picTools 1 2730 195
 mousedown frmEditor.picTools 1 3930 195
@@ -30,8 +31,8 @@ get frmEditor.picTools tooltiptext
 mouseup frmEditor.picTools 1 9000 9000
 mousedown frmEditor.picTools 1 3090 195
 mouseup frmEditor.picTools 1 3090 195
-waitfor frmEditor.txtSource selstart 128
-get frmEditor.txtSource seltext
+waitfor frmEditor.txtSource(1) selstart 128
+get frmEditor.txtSource(1) seltext
 mousedown frmEditor.picTools 1 2250 195
 mouseup frmEditor.picTools 1 2250 195
 waitfor frmEditor caption Steps - WFC Editor

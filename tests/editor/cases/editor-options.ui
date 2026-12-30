@@ -1,0 +1,16 @@
+project Hello.vbp
+# Tools > Options chooses the wfc.exe; the editor remembers it.
+wait 200
+click frmEditor.mnuOptions
+get frmOptions.txtWfc text
+get frmOptions.cmdOK enabled
+let frmOptions.txtWfc text @WORK@\none\wfc.exe
+get frmOptions.lblUsed caption
+get frmOptions.cmdOK enabled
+let frmOptions.txtWfc text @WORK@\Hold.bat
+get frmOptions.cmdOK enabled
+click frmOptions.cmdOK
+wait 100
+get frmEditor.txtConsole text
+contains ../settings.ini Wfc=
+contains ../settings.ini Hold.bat

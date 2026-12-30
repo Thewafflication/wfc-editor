@@ -1,5 +1,5 @@
 frmEditor.lstObjects.text = mnuExit
-frmEditor.txtSource.selstart = 2087
+frmEditor.txtSource(1).selstart = 2087
 frmEditor.lblDocument.caption = WindowForm.frm
 frmEditor.lstObjects.text = mnuHelp
 frmEditor.lblDocument.caption = WindowForm.frm *

@@ -3,21 +3,22 @@ project Steps.vbp
 # Next Statement selects the line the program stands at.
 wait 200
 get frmEditor.mnuRunToCursor enabled
-select frmEditor.lstFiles 1
+ui frmEditor.tvwFiles click f1
+dblclick frmEditor.tvwFiles
 get frmEditor.mnuRunToCursor enabled
 get frmEditor.mnuDebugEnd enabled
-let frmEditor.txtSource selstart 101
+let frmEditor.txtSource(1) selstart 101
 click frmEditor.mnuRunToCursor
 waitfor frmEditor caption Steps - WFC Editor [break]
-get frmEditor.txtSource seltext
+get frmEditor.txtSource(1) seltext
 get frmEditor.mnuDebugEnd enabled
-let frmEditor.txtSource selstart 172
+let frmEditor.txtSource(1) selstart 172
 click frmEditor.mnuShowNext
-get frmEditor.txtSource seltext
-let frmEditor.txtSource selstart 172
+get frmEditor.txtSource(1) seltext
+let frmEditor.txtSource(1) selstart 172
 click frmEditor.mnuRunToCursor
-waitfor frmEditor.txtSource sellength 26
-get frmEditor.txtSource seltext
+waitfor frmEditor.txtSource(1) sellength 30
+get frmEditor.txtSource(1) seltext
 click frmEditor.mnuDebug
 waitfor frmEditor caption Steps - WFC Editor
 get frmEditor.txtConsole text

@@ -1,0 +1,33 @@
+frmEditor.paneDocument1.visible = False
+frmEditor.paneDocument2.visible = False
+frmEditor.paneDocument3.visible = True
+frmEditor.lblDocument.caption = Counter.cls *
+frmEditor.mnuDocument(1).caption = SeveralForm.frm
+frmEditor.mnuDocument(2).caption = SeveralMain.bas
+frmEditor.mnuDocument(3).caption = Counter.cls *
+frmEditor.mnuDocument(3).checked = True
+frmEditor.lblDocument.caption = SeveralForm.frm
+frmEditor.paneDocument1.visible = True
+frmEditor.paneDocument3.visible = False
+frmEditor.lblDocument.caption = SeveralMain.bas
+frmEditor.lblDocument.caption = Counter.cls *
+frmEditor.gripDocument3.tag = beside . right
+frmEditor.paneDocument2.visible = True
+frmEditor.paneDocument3.visible = True
+frmEditor.paneDocument2.left = 2940
+frmEditor.paneDocument3.left = 8010
+frmEditor.gripDocument3.tag = with document2
+frmEditor.paneDocument2.visible = False
+frmEditor.paneDocument3.left = 2940
+frmEditor.lblDocument.caption = Counter.cls *
+frmEditor.lblDocument.caption = SeveralMain.bas
+frmEditor.paneDocument3.visible = False
+frmEditor.lblDocument.caption = SeveralMain.bas
+frmEditor.lblDocument.caption = Counter.cls
+frmEditor.lblDocument.caption = SeveralMain.bas
+frmEditor.lblDocument.caption = 
+frmEditor.mnuClose.enabled = False
+frmEditor.cmdDesign.enabled = False
+
+contains Counter.cls Public Property Get Total
+contains SeveralMain.bas ' saved

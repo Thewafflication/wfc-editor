@@ -1,4 +1,4 @@
-# Runs vb6proj (tools/vb6proj, ADR-0014) on the fixtures and compares what it
+# Runs vb6proj (ADR-0014 of WFC) on the fixtures and compares what it
 # prints with the expected text.
 # Usage: cmake -DWFC=<wfc> -DTOOL=<vb6proj.vbp> -DCASE=<name.args|name.steps>
 #   -DEXPECTED=<file> -DFIXTURES=<dir> [-DWORK=<dir>] [-DSCRATCH=<dir>]

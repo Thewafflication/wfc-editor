@@ -1,0 +1,21 @@
+project Several.vbp
+# Where the program stops, that file comes to the front, opened if need be.
+wait 200
+ui frmEditor.tvwFiles click f2
+dblclick frmEditor.tvwFiles
+let frmEditor.txtSource(1) selstart 105
+click frmEditor.mnuRunToCursor
+waitfor frmEditor caption Several - WFC Editor [break]
+get frmEditor.lblDocument caption
+get frmEditor.txtSource(1) seltext
+click frmEditor.mnuStepInto
+waitfor frmEditor.lblDocument caption Counter.cls
+get frmEditor.lblDocument caption
+get frmEditor.txtSource(2) seltext
+click frmEditor.mnuStepOut
+waitfor frmEditor.lblDocument caption SeveralMain.bas
+get frmEditor.lblDocument caption
+get frmEditor.txtSource(1) seltext
+click frmEditor.mnuDebug
+waitfor frmEditor caption Several - WFC Editor
+get frmEditor.txtConsole text

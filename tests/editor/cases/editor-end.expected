@@ -2,7 +2,7 @@ frmEditor.caption = Forever - WFC Editor
 frmEditor.mnuRun.enabled = True
 frmEditor.mnuEnd.enabled = False
 frmEditor.txtConsole.text = WFC Editor
-Opened Forever.vbp
+Opened Forever.vbp. Double-click a file to edit it.
 Running Forever.vbp...
 Ending Forever.vbp...
 Ended Forever.vbp.

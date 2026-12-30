@@ -1,10 +1,10 @@
 frmEditor.caption = Fails - WFC Editor [break]
-frmEditor.txtSource.seltext = a = 1 / 0
+frmEditor.txtSource(1).seltext = a = 1 / 0
 frmEditor.caption = Fails - WFC Editor
 frmEditor.mnuEnd.enabled = False
-frmEditor.txtSource.seltext = a = 1 / 0
+frmEditor.txtSource(1).seltext = a = 1 / 0
 frmEditor.txtConsole.text = WFC Editor
-Opened Fails.vbp
+Opened Fails.vbp. Double-click a file to edit it.
 Opened Fails.bas
 Debugging Fails.vbp...
 

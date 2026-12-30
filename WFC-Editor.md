@@ -1,14 +1,16 @@
 # WFC Editor
 
 WFC Editor is a standalone Windows application written as a Visual Basic 6
-project and compiled by WFC. Build and start it from the repository:
+project and compiled by WFC. It uses [WFC
+UI](https://github.com/Thewafflication/wfc-ui), which has to be beside this
+repository, as both are in WFC's `tools` folder. Build and start it there:
 
 ```powershell
-wfc build tools/vb6proj/wfceditor.vbp -o out/wfceditor.exe --gui
+wfc build tools/wfc-editor/wfceditor.vbp -o out/wfceditor.exe --gui
 .\out\wfceditor.exe
 ```
 
-![WFC Editor with a form in Design view](../../evidence/screenshots/wfc-editor-design.png)
+![WFC Editor with a form in Design view](images/wfc-editor-design.png)
 
 You can pass the full path of a `.vbp`, `.frm`, or `.bas` file when
 launching. The Windows
@@ -16,12 +18,20 @@ install opens the Visual Basic file types this way, with an icon for each; a
 type that another program already has stays with it and lists the editor
 under **Open with**.
 
-During development, run the project directly with `wfc tools/vb6proj/wfceditor.vbp`.
+During development, run the project directly with `wfc tools/wfc-editor/wfceditor.vbp`.
 
-Choose **File → Open…** or press Ctrl+O to open an existing `.vbp`
-and browse its project members. Select a member
-to edit its source. **Add file…** and **Remove** change the project
-membership. You can also open a form or module on its own.
+Choose **File → Open…** or press Ctrl+O to open an existing `.vbp`. **Project
+files** shows it as a tree, as VB6's Project Explorer does: forms, modules,
+class modules and the other kinds in folders of their own. Double-click a file,
+or press Enter on it, to open it. A right click offers **View Code**, **View
+Object**, **Add File…** and **Remove File…**. You can also open a form or
+module on its own.
+
+Each file opens in a tab, and a `*` marks one with unsaved changes. Drag a tab
+beside the source to see two files at once, or out of the window to float it.
+Close a tab with its close box, the middle mouse button, or Ctrl+F4; Ctrl+F6
+goes to the next file, and the **Window** menu lists them all. **Run**,
+**Build** and **Debug** save every open file first.
 
 **File → New Project…** writes a project and its startup form beside it, then
 opens the form in Design view. Choose a location where both names are unused.
@@ -29,7 +39,8 @@ opens the form in Design view. Choose a location where both names are unused.
 **Window → New Window** opens a second editor on the current project. The
 first window keeps its unsaved edits. The project name appears in the title.
 
-Use **File → Save** or Ctrl+S to save the active file. The status bar
+Use **File → Save** or Ctrl+S to save the active file, and **Save All**
+(Ctrl+Shift+S) to save every open one. The status bar
 shows the latest editor message and whether you are in Design or Source view.
 
 For a form, **Design** shows the layout in twips. Select an object on the
@@ -77,16 +88,17 @@ bar or a header, brings it back. **View → Collapse Side**, or a double click o
 the gap beside the source, puts a whole side away and back. **View → Reset
 Layout** restores the first arrangement. The editor remembers the arrangement
 and its other choices in `%APPDATA%\WFC\wfceditor.ini`. The docking is part of
-the [WFC UI source library](wfc-ui/README.md), for use in other projects.
+the [WFC UI library](https://github.com/Thewafflication/wfc-ui), for use in
+other projects.
 
-![Properties beside the files, the console in a tab](../../evidence/screenshots/wfc-editor-docking.png)
+![Two files side by side](images/wfc-editor-docking.png)
 
 The console records editor activity and streams standard output and errors from
 builds.
 
-**Run**, **Build…**, **Debug**, and **End** use the installed `wfc.exe` or the
-executable selected next to **WFC exe**, as the VB6 IDE's Start, Make, and
-End do. Each saves the open file first. While a program runs, the title shows
+**Run**, **Build…**, **Debug**, and **End** work as the VB6 IDE's Start, Make,
+and End do. They use the `wfc.exe` beside the editor; **Tools → Options…**
+chooses another one, and the editor remembers it. While a program runs, the title shows
 `[run]`, Run, Build, and Debug are unavailable, and its output and run-time
 errors appear in the console. **End** stops it. When it ends, the title shows
 the project again and the console reports the exit code.
@@ -99,7 +111,8 @@ line that stopped the compiler.
 
 The **Debug** menu has the commands and keys of the VB6 IDE. **Start** (F5)
 runs the project under WFC's debugger inside the editor. At a breakpoint or a
-run-time error, the title shows `[break]` and the source selects the line.
+run-time error, the title shows `[break]`, and the file it stopped in comes to
+the front with the line selected.
 **Continue** (F5), **Step Into** (F8), **Step Over** (Shift+F8), **Step Out**
 (Ctrl+Shift+F8), and **Run To Cursor** (Ctrl+F8) move on, and **End** stops
 the program. **Show Next Statement** goes back to the line where the program
@@ -130,7 +143,7 @@ selection, or press Ctrl+V, to paste. Shift+Page Up scrolls back. **View →
 Close Shell Tab**, **x**, or `exit` closes a tab. Closing a tab or the editor
 ends the shell and every program it started.
 
-![WFC Editor in break mode](../../evidence/screenshots/wfc-editor-debug.png)
+![WFC Editor in break mode](images/wfc-editor-debug.png)
 
 Type debugger commands such as `print total`, `info locals`, or
 `backtrace` in the line below the console and press Enter.
