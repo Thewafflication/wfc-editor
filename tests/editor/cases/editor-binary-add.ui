@@ -1,0 +1,31 @@
+project Parts.vbp
+setting [Test]
+setting Pick=@WORK@\Icon.ico
+# A file becomes a resource, comes out of it as it was, and becomes the picture
+# of a control.
+wait 200
+ui frmEditor.tvwFiles click f3
+dblclick frmEditor.tvwFiles
+wait 100
+let frmRecords.txtAdd text ICON logo
+click frmRecords.cmdAdd
+get frmRecords.lblStatus caption
+get frmRecords.lvwRecords tag
+click frmRecords.cmdAdd
+get frmRecords.lblStatus caption
+let frmRecords.txtAdd text nonsense
+click frmRecords.cmdAdd
+get frmRecords.lblStatus caption
+click frmRecords.cmdExtract
+get frmRecords.lblStatus caption
+click frmRecords.cmdReplace
+get frmRecords.lblStatus caption
+click frmRecords.cmdClose
+ui frmEditor.tvwFiles click f1
+click frmEditor.mnuBinary
+let frmRecords.txtAdd text PartsForm.MouseIcon
+click frmRecords.cmdAdd
+get frmRecords.lblStatus caption
+get frmRecords.lvwRecords tag
+click frmRecords.cmdClose
+contains PartsForm.frm MouseIcon

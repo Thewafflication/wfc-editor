@@ -1,0 +1,16 @@
+frmProject.cboStartup.text = PartsForm
+frmProject.txtName.text = Parts
+frmProject.txtResource.text = Parts.res
+frmProject.txtCompany.text = Example
+frmProject.lblStatus.caption = The name has letters, digits and _ only.
+frmProject.cmdSet.enabled = False
+frmEditor.tvwFiles.tag = Kit (Parts.vbp) | Forms: PartsForm (PartsForm.frm) | Modules: PartsMain (PartsMain.bas) | Related Documents: Parts.res
+
+contains Parts.vbp Name="Kit"
+contains Parts.vbp Startup="Sub Main"
+contains Parts.vbp VersionProductName="Parts Kit"
+contains Parts.vbp MajorVer=3
+contains Parts.vbp ThreadPerObject=0
+contains Parts.vbp By=Someone
+contains Parts.vbp Form=PartsForm.frm
+lines Parts.vbp 13

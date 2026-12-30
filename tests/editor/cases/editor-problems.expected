@@ -1,0 +1,11 @@
+frmEditor.lvwProblems.tag = 2 problems, 2 serious
+frmEditor.lblDocument.caption = 
+frmEditor.lblDocument.caption = PartsMain.bas
+frmEditor.txtSource(1).seltext = unused
+frmEditor.lvwProblems.tag = 2 problems, 2 serious
+frmEditor.lvwProblems.tag = 1 problems, 1 serious
+frmEditor.lvwProblems.tag = 0 problems, 0 serious
+frmEditor.mnuCheckCode.checked = False
+frmEditor.lvwProblems.tag = 1 problems, 1 serious
+
+contains ../settings.ini Enabled=1

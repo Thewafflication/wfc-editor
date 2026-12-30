@@ -2,8 +2,10 @@
 
 WFC Editor is a standalone Windows application written as a Visual Basic 6
 project and compiled by WFC. It uses [WFC
-UI](https://github.com/Thewafflication/wfc-ui), which has to be beside this
-repository, as both are in WFC's `tools` folder. Build and start it there:
+UI](https://github.com/Thewafflication/wfc-ui), [WFC
+Lint](https://github.com/Thewafflication/wfc-lint) and [WFC
+Git](https://github.com/Thewafflication/wfc-git), which have to be beside this
+repository, as all are in WFC's `tools` folder. Build and start it there:
 
 ```powershell
 wfc build tools/wfc-editor/wfceditor.vbp -o out/wfceditor.exe --gui
@@ -60,12 +62,85 @@ menu. An MDI child shows its menus on itself here; when the program runs they
 are on the MDI form.
 
 The editor patches the form header and preserves event code and resource
-references. The toolbox includes the standard VB widgets. The designer uses
+references. The toolbox includes the standard VB widgets, the controls of the
+libraries the project uses (see [Components](#components-and-references)), and
+the project's own UserControls. The designer uses
 Windows controls for buttons, text boxes, lists, scrollbars, and selected
 common controls. It draws shapes and lines and loads supported pictures, text,
 and list data from the companion `.frx`. Nonvisual components appear below the
 form. Unsupported controls show their name and class without loading the
 component. Preview content added by application code only appears at run time.
+
+The source shows keywords, comments, strings and numbers in colors. **View →
+Syntax Colors** turns them off. The line where a program stands has a yellow
+background.
+
+## Problems
+
+[WFC Lint](https://github.com/Thewafflication/wfc-lint) looks at the files of
+the project when it opens, and at the file you type in when you pause. What it
+finds has a wavy line in the source and a row in the **Problems** panel, behind
+the console. Double-click a row to go to the place. A `.vb6lint` file in the
+folder of the project, or in one around it, turns rules off or changes how
+serious they are. **Tools → Check Code** turns the linter off and on.
+
+![The Problems panel](images/wfc-editor-problems.png)
+
+## Project properties
+
+**Project → Properties…** changes the project file: its type, startup object,
+name, resource file, program name, version and version information. **All
+Lines** lists every line of the file and sets those the other pages do not
+have. Lines the dialog does not change stay as they are.
+
+![Project Properties](images/wfc-editor-project.png)
+
+## Components and references
+
+**Project → Components…** (Ctrl+T) lists the control libraries (`.ocx`) that
+are registered on the PC, and **Browse…** takes one from a file. **Add** writes
+it to the project, and the toolbox of the designer then has its controls. The
+column **WFC runs it** says which ones work in a program that WFC compiles:
+MSCOMCTL, MSCOMCT2, COMDLG32 and MSWINSCK, which WFC brings itself, so they need
+no `.ocx` file. The others stay in the project for VB6. A library whose
+controls a form uses cannot be removed.
+
+**Project → References…** does the same for type libraries.
+
+![Components](images/wfc-editor-components.png)
+
+## Binary data
+
+Pictures, icons and lists of a form are in a binary file beside it: `.frx`,
+`.ctx`, `.pgx` or `.dox`. Right-click the form and choose **Binary Data…** to
+see them by property, or open the file itself. The dialog shows pictures, texts
+and lists, and other data in hexadecimal. **Save As…** writes an entry to a
+file, **Replace…** takes a new one from a file, and **Apply Text** writes the
+text you changed. To fill another property, write its name, such as
+`Picture1.Picture`, and choose **Add File…**.
+
+A resource file (`.res`) opens the same way. Its bitmaps and icons come out as
+`.bmp` and `.ico` files, and a string table as lines `number=text`. To add one,
+write a type and a name, such as `BITMAP 101` or `ICON logo`. Each change is
+written at once.
+
+![Binary Data](images/wfc-editor-binary.png)
+
+## Source control
+
+With Git for Windows on the PC, **View → Source Control** opens a panel for the
+repository the project is in. It lists the changed files. **Stage** takes the
+selected one into the next commit, **Unstage** leaves it out, and **Changes**
+shows its differences. Write a message and choose **Commit**; with nothing
+staged, it asks whether to commit every change. The list at the top goes to
+another branch. **…** has the rest: fetch, pull, push, a new branch, the
+history, discarding changes, and creating a repository for a project that has
+none. The editor uses your Git settings and sign-in. **Tools → Use Git** takes
+the panel away for those who do not want it.
+
+![Source Control](images/wfc-editor-git.png)
+
+## Toolbar and panels
 
 The toolbar works as in Word 2003. Its buttons light up under the pointer and
 their tooltips name the keys. Drag the dotted grip along an edge of the window,
@@ -92,6 +167,8 @@ the [WFC UI library](https://github.com/Thewafflication/wfc-ui), for use in
 other projects.
 
 ![Two files side by side](images/wfc-editor-docking.png)
+
+## Run, build and debug
 
 The console records editor activity and streams standard output and errors from
 builds.

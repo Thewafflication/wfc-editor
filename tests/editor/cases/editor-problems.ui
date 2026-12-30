@@ -1,0 +1,27 @@
+project Parts.vbp
+# The linter looks at the files of a project and lists what it found; a double
+# click goes to the place. Tools > Check Code turns it off.
+wait 1500
+get frmEditor.lvwProblems tag
+get frmEditor.lblDocument caption
+ui frmEditor.lvwProblems click p1
+dblclick frmEditor.lvwProblems
+wait 300
+get frmEditor.lblDocument caption
+get frmEditor.txtSource(1) seltext
+# The list follows what is typed.
+let frmEditor.txtSource(1) seltext last
+wait 1200
+get frmEditor.lvwProblems tag
+let frmEditor.txtSource(1) selstart 0
+let frmEditor.txtSource(1) sellength 2000
+let frmEditor.txtSource(1) seltext Option Explicit
+wait 1200
+get frmEditor.lvwProblems tag
+click frmEditor.mnuCheckCode
+get frmEditor.lvwProblems tag
+get frmEditor.mnuCheckCode checked
+click frmEditor.mnuCheckCode
+wait 1500
+get frmEditor.lvwProblems tag
+contains ../settings.ini Enabled=1

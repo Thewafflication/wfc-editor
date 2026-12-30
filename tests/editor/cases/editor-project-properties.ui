@@ -1,0 +1,36 @@
+project Parts.vbp
+# Project > Properties changes lines of the project file; the others stay.
+wait 200
+click frmEditor.mnuProjectProperties
+get frmProject.cboStartup text
+get frmProject.txtName text
+get frmProject.txtResource text
+get frmProject.txtCompany text
+let frmProject.txtName text 2nd name
+click frmProject.cmdOK
+get frmProject.lblStatus caption
+let frmProject.txtName text Kit
+select frmProject.cboStartup 0
+let frmProject.txtProduct text Parts Kit
+let frmProject.txtMajor text 3
+let frmProject.txtCompany text 
+ui frmProject.tabPages select lines
+let frmProject.txtKey text ThreadPerObject
+let frmProject.txtValue text 0
+click frmProject.cmdSet
+let frmProject.txtKey text Form
+get frmProject.cmdSet enabled
+click frmProject.cmdOK
+get frmEditor.tvwFiles tag
+# Cancel changes nothing.
+click frmEditor.mnuProjectProperties
+let frmProject.txtName text Other
+click frmProject.cmdCancel
+contains Parts.vbp Name="Kit"
+contains Parts.vbp Startup="Sub Main"
+contains Parts.vbp VersionProductName="Parts Kit"
+contains Parts.vbp MajorVer=3
+contains Parts.vbp ThreadPerObject=0
+contains Parts.vbp By=Someone
+contains Parts.vbp Form=PartsForm.frm
+lines Parts.vbp 13

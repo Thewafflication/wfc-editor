@@ -1,0 +1,27 @@
+frmRecords.lvwRecords.tag = 4 entries
+frmRecords.txtPreview.visible = True
+frmRecords.txtPreview.text = Alpha
+Beta
+Gamma
+Delta
+Epsilon
+
+frmRecords.lblStatus.caption = PartsForm.frx: List1.List (list) 42 -> 11 bytes; 1 offset(s) moved in PartsForm.frm
+frmRecords.txtPreview.text = One
+
+frmRecords.lblStatus.caption = PartsForm.frx: cleared Picture1.Picture (picture), 82 bytes out
+frmRecords.lvwRecords.tag = 3 entries
+frmRecords.lvwRecords.tag = 5 entries
+frmRecords.txtPreview.text = 101=Hello
+102=World, "quoted"
+
+frmRecords.lblStatus.caption = Replaced STRING 7.
+frmRecords.lblStatus.caption = This table has the strings 96 to 111, not 500
+frmRecords.lblStatus.caption = Deleted GROUP_ICON 1.
+frmRecords.lvwRecords.tag = 3 entries
+frmEditor.txtConsole.text = WFC Editor
+Opened Parts.vbp. Double-click a file to edit it.
+Changed the binary data of PartsForm.frm.
+Changed the binary data of Parts.res.
+
+

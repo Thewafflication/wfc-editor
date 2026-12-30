@@ -415,7 +415,9 @@ Public Function AddLayoutItem(ByVal text As String, ByVal parent As Long, _
     Case "VScrollBar": width = 255: height = 1440
     Case "Image", "Shape": width = 1440: height = 900
     Case "Line", "Timer"
-    Case Else: Exit Function
+    Case Else
+        If InStr(kind, ".") = 0 Then Exit Function
+        ControlSize kind, width, height
     End Select
     Do While Not IsContainer(parent)
         parent = Items(parent).Parent
@@ -429,7 +431,7 @@ Public Function AddLayoutItem(ByVal text As String, ByVal parent As Long, _
     position = 120 * (1 + (position Mod 8))
     suffix = 1
     Do
-        name = kind & CStr(suffix)
+        name = Mid$(kind, InStr(kind, ".") + 1) & CStr(suffix)
         For i = 0 To ItemCount - 1
             If LCase$(Items(i).Name) = LCase$(name) Then Exit For
         Next i
@@ -438,7 +440,8 @@ Public Function AddLayoutItem(ByVal text As String, ByVal parent As Long, _
     lines = Split(text, vbLf)
     ending = LineEnding(text)
     indent = IndentOf(lines(Items(parent).First)) & "   "
-    block = indent & "Begin VB." & kind & " " & name & ending
+    block = indent & "Begin " & IIf(InStr(kind, ".") = 0, "VB.", "") & kind & " " & _
+        name & ending
     If Len(labelKey) > 0 Then
         block = block & PropertyLine(indent & "   ", labelKey, _
                                      """" & name & """") & ending
@@ -452,7 +455,7 @@ Public Function AddLayoutItem(ByVal text As String, ByVal parent As Long, _
     Else
         block = block & PropertyLine(indent, "Left", CStr(position)) & ending
         block = block & PropertyLine(indent, "Top", CStr(position)) & ending
-        If kind <> "Timer" Then
+        If width > 0 Then
             block = block & PropertyLine(indent, "Height", CStr(height)) & ending
             block = block & PropertyLine(indent, "Width", CStr(width)) & ending
             If kind <> "Shape" And kind <> "Image" Then
@@ -463,4 +466,26 @@ Public Function AddLayoutItem(ByVal text As String, ByVal parent As Long, _
     block = block & Left$(indent, Len(indent) - 3) & "End" & ending
     lines(Items(parent).Last) = block & lines(Items(parent).Last)
     AddLayoutItem = Join(lines, vbLf)
+End Function
+
+' A form with the line that says where its controls come from, as in
+' `Object = "{GUID}#2.0#0"; "MSCOMCTL.OCX"`, from the value the project has.
+Public Function WithObjectLine(ByVal text As String, ByVal value As String) As String
+    Dim lines() As String, i As Long, at As Long, ending As String, file As String
+    WithObjectLine = text
+    at = InStr(value, ";")
+    If Left$(value, 1) <> "{" Or at = 0 Then Exit Function
+    file = Unquote(Trim$(Mid$(value, at + 1)))
+    lines = Split(text, vbLf)
+    ending = LineEnding(text)
+    For i = 0 To UBound(lines)
+        If LCase$(Left$(LTrim$(lines(i)), 6)) = "begin " Then Exit For
+        If InStr(1, lines(i), Left$(value, InStr(value, "}")), vbTextCompare) > 0 Then
+            Exit Function
+        End If
+    Next i
+    If i > UBound(lines) Then Exit Function
+    lines(i) = "Object = """ & Trim$(Left$(value, at - 1)) & """; """ & file & """" & _
+        ending & lines(i)
+    WithObjectLine = Join(lines, vbLf)
 End Function

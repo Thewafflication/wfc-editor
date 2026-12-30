@@ -1,0 +1,44 @@
+project Parts.vbp
+# Source Control: a repository for the project, staging, a commit, a branch and
+# the history. Tools > Use Git takes it all away.
+wait 200
+get frmEditor.mnuGitPane enabled
+click frmEditor.mnuGitPane
+wait 300
+get frmEditor.lvwGit tag
+get frmEditor.cmdGitCommit enabled
+click frmEditor.mnuGitCreate
+wait 300
+get frmEditor.lvwGit tag
+get frmEditor.cboGitBranch text
+ui frmEditor.lvwGit click g1
+click frmEditor.cmdGitStage
+get frmEditor.cmdGitUnstage enabled
+click frmEditor.cmdGitUnstage
+click frmEditor.cmdGitCommit
+click frmEditor.mnuGitStageAll
+let frmEditor.txtGitMessage text First parts
+click frmEditor.cmdGitCommit
+waitfor frmEditor.lvwGit tag 0 changed
+get frmEditor.txtGitMessage text
+ui frmEditor.tvwFiles click f2
+dblclick frmEditor.tvwFiles
+wait 200
+let frmEditor.txtSource(1) seltext ' more@ENTER@
+click frmEditor.mnuSave
+wait 200
+get frmEditor.lvwGit tag
+answer inputbox next
+click frmEditor.mnuGitBranch
+wait 300
+get frmEditor.cboGitBranch text
+ui frmEditor.lvwGit click g0
+answer msgbox 6
+ui frmEditor.lvwGit click g0
+click frmEditor.mnuGitDiscard
+wait 300
+get frmEditor.lvwGit tag
+get frmEditor.txtConsole text
+click frmEditor.mnuUseGit
+get frmEditor.mnuGitPane visible
+contains ../settings.ini [Git]

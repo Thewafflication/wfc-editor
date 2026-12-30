@@ -133,7 +133,8 @@ End Function
 
 Public Function PaneContextMenu(ByVal window As Long, ByVal tools As Boolean, _
     ByVal files As Boolean, ByVal properties As Boolean, ByVal console As Boolean, _
-    ByVal watches As Boolean) As Long
+    ByVal watches As Boolean, ByVal problems As Boolean, ByVal git As Boolean, _
+    ByVal useGit As Boolean) As Long
     Dim menu As Long, position As WinPoint
     If GetCursorPos(position) = 0 Then Exit Function
     menu = CreatePopupMenu()
@@ -143,6 +144,8 @@ Public Function PaneContextMenu(ByVal window As Long, ByVal tools As Boolean, _
     Call AppendMenu(menu, IIf(properties, 8, 0), 3, "&Properties")
     Call AppendMenu(menu, IIf(console, 8, 0), 4, "&Console")
     Call AppendMenu(menu, IIf(watches, 8, 0), 5, "&Watches")
+    Call AppendMenu(menu, IIf(problems, 8, 0), 6, "Proble&ms")
+    If useGit Then Call AppendMenu(menu, IIf(git, 8, 0), 7, "Source Co&ntrol")
     Call SetForegroundWindow(window)
     PaneContextMenu = TrackPopupMenu(menu, &H102, position.X, position.Y, 0, window, 0)
     Call DestroyMenu(menu)

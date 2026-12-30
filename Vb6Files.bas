@@ -67,6 +67,7 @@ Public Type ResourceEntry
     Flags As Long
     DataOffset As Long
     DataSize As Long
+    HeaderOffset As Long
 End Type
 
 ' ---------------------------------------------------------------------------
@@ -701,6 +702,7 @@ Public Function ReadResources(ByVal size As Long, _
         entry.Language = WordAt(p + 6)
         entry.DataOffset = at + headerSize
         entry.DataSize = dataSize
+        entry.HeaderOffset = at
         ' The file starts with an empty resource that marks it as 32-bit.
         If Not (count = 0 And at = 0 And dataSize = 0 And _
                 entry.TypeId = 0 And entry.NameId = 0 And _
@@ -1065,8 +1067,8 @@ Public Function ReplaceRecord(ByVal formPath As String, _
                               what As String) As String
     Dim refs() As BinaryReference, refCount As Long, index As Long
     Dim companion As String, record As BinaryRecord, problem As String
-    Dim data As String, all As String, body As String, newRecord As String
-    Dim lines() As String, count As Long, i As Long, delta As Long
+    Dim all As String, body As String, newRecord As String
+    Dim lines() As String, i As Long, delta As Long
     Dim formText As String, moved As Long
     problem = LocateRecord(formPath, target, refs, refCount, index, _
                            companion, record)
@@ -1540,7 +1542,7 @@ Public Function ProjectRelative(ByVal projectPath As String, _
 End Function
 
 ' The key of a "Key=Value" line, in lower case, or "".
-Private Function KeyOfLine(ByVal text As String) As String
+Public Function KeyOfLine(ByVal text As String) As String
     Dim equals As Long
     text = Trim$(Replace(text, vbCr, ""))
     equals = InStr(text, "=")
@@ -1552,6 +1554,39 @@ Private Function ValueOfLine(ByVal text As String) As String
     text = Trim$(Replace(text, vbCr, ""))
     equals = InStr(text, "=")
     If equals > 0 Then ValueOfLine = Trim$(Mid$(text, equals + 1))
+End Function
+
+' The text of a project with the value of a key changed: its line, or a new one
+' at the end of the first section. An empty value takes the line away.
+Public Function WithProjectKey(ByVal text As String, ByVal key As String, _
+                               ByVal value As String) As String
+    Dim lines() As String, i As Long, last As Long, ending As String, found As Long
+    lines = Split(text, vbLf)
+    If InStr(text, vbCrLf) > 0 Or Len(text) = 0 Then ending = vbCr
+    last = -1
+    found = -1
+    For i = 0 To UBound(lines)
+        If Left$(Trim$(lines(i)), 1) = "[" Then Exit For
+        If Len(Trim$(Replace(lines(i), vbCr, ""))) > 0 Then last = i
+        If KeyOfLine(lines(i)) = LCase$(key) Then found = i
+    Next i
+    WithProjectKey = text
+    If found >= 0 Then
+        If Len(value) > 0 Then
+            If ValueOfLine(lines(found)) = value Then Exit Function
+            lines(found) = Left$(lines(found), InStr(lines(found), "=")) & value & ending
+        Else
+            For i = found To UBound(lines) - 1
+                lines(i) = lines(i + 1)
+            Next i
+            ReDim Preserve lines(0 To UBound(lines) - 1)
+        End If
+    ElseIf Len(value) > 0 Then
+        InsertLine lines, last, key & "=" & value & ending
+    Else
+        Exit Function
+    End If
+    WithProjectKey = Join(lines, vbLf)
 End Function
 
 ' Where VB6 puts a kind of member line in a project: Type, references,
@@ -1959,7 +1994,7 @@ Public Function ReadTypeLibrary(ByVal path As String, _
     Dim posGuid As Long, varFlags As Long, version As Long
     Dim typeCount As Long, helpString As Long, nameOffset As Long
     Dim guidTable As Long, nameTable As Long, stringTable As Long
-    Dim at As Long, n As Long, i As Long
+    Dim at As Long, n As Long
     If Not ReadFileText(path, text) Then
         ReadTypeLibrary = FileTitle(path) & " cannot be read"
         Exit Function
@@ -2020,6 +2055,41 @@ Public Function ReadTypeLibrary(ByVal path As String, _
     Exit Function
 Damaged:
     ReadTypeLibrary = FileTitle(path) & ": the type library stops early"
+End Function
+
+' The controls in the type library of a file, as `Library.Control` with blanks
+' between them; "" when it has none, or is of the older SLTG kind.
+Public Function ReadControlClasses(ByVal path As String) As String
+    Dim text As String, base As Long, size As Long, p As Long, at As Long
+    Dim typeCount As Long, types As Long, nameTable As Long, i As Long, n As Long
+    Dim library As TypeLibrary
+    If Len(ReadTypeLibrary(path, library)) > 0 Or library.Format <> "MSFT" Then Exit Function
+    If Not ReadFileText(path, text) Then Exit Function
+    base = InStr(1, text, "MSFT" & Chr$(2) & Chr$(0) & Chr$(1) & Chr$(0), _
+                 vbBinaryCompare) - 1
+    text = ""
+    size = ReadFileBytes(path)
+    typeCount = DWordAt(base + 32)
+    p = base + &H54
+    If (DWordAt(base + 20) And &H100) <> 0 Then p = p + 4
+    p = p + 4 * typeCount
+    ' Segment 0 has a record of 100 bytes for each type: its kind in the low
+    ' four bits (5 is a class), at 48 its flags (32 is a control) and at 52 its
+    ' name.
+    types = DWordAt(p)
+    nameTable = DWordAt(p + 7 * 16)
+    For i = 0 To typeCount - 1
+        at = base + types + 100 * i
+        If types < 0 Or at + 100 > size Then Exit Function
+        If (ByteAt(at) And 15) = 5 And (DWordAt(at + 48) And &H20) <> 0 Then
+            at = base + nameTable + DWordAt(at + 52)
+            If at < 0 Or at + 12 > size Then Exit Function
+            n = ByteAt(at + 8)
+            If at + 12 + n > size Then Exit Function
+            If Len(ReadControlClasses) > 0 Then ReadControlClasses = ReadControlClasses & " "
+            ReadControlClasses = ReadControlClasses & library.Name & "." & BytesText(at + 12, n)
+        End If
+    Next i
 End Function
 
 ' The GUID whose 16 bytes start at `at`, as {xxxxxxxx-xxxx-...}.
@@ -2173,7 +2243,7 @@ Public Function LibraryEntry(ByVal projectPath As String, _
 End Function
 
 ' The GUID a Reference= or Object= value names, in upper case, or "".
-Private Function EntryGuid(ByVal value As String) As String
+Public Function EntryGuid(ByVal value As String) As String
     Dim at As Long, closing As Long
     at = InStr(value, "{")
     closing = InStr(value, "}")
@@ -2201,9 +2271,7 @@ End Function
 Public Function AddLibrary(ByVal projectPath As String, _
                            ByVal libraryPath As String, _
                            what As String) As String
-    Dim library As TypeLibrary, problem As String, entry As String
-    Dim text As String, lines() As String, ending As String, key As String
-    Dim i As Long, last As Long, lastReference As Long, lastType As Long
+    Dim library As TypeLibrary, problem As String
     If ExtensionOf(libraryPath) = "vbp" Then
         AddLibrary = AddProjectReference(projectPath, libraryPath, what)
         Exit Function
@@ -2220,11 +2288,19 @@ Public Function AddLibrary(ByVal projectPath As String, _
         AddLibrary = problem
         Exit Function
     End If
+    AddLibrary = AddLibraryLine(projectPath, _
+        LibraryEntry(projectPath, libraryPath, library), library.Name, what)
+End Function
+
+' The same for a library whose line (`Object=...` or `Reference=...`) is known.
+Public Function AddLibraryLine(ByVal projectPath As String, ByVal entry As String, _
+                               ByVal name As String, what As String) As String
+    Dim text As String, lines() As String, ending As String, key As String
+    Dim i As Long, last As Long, lastReference As Long, lastType As Long
     If Not ReadFileText(projectPath, text) Then
-        AddLibrary = FileTitle(projectPath) & " cannot be read"
+        AddLibraryLine = FileTitle(projectPath) & " cannot be read"
         Exit Function
     End If
-    entry = LibraryEntry(projectPath, libraryPath, library)
     If InStr(text, vbCrLf) > 0 Or Len(text) = 0 Then ending = vbCr
     lines = Split(text, vbLf)
     last = -1
@@ -2234,8 +2310,8 @@ Public Function AddLibrary(ByVal projectPath As String, _
         If Left$(Trim$(lines(i)), 1) = "[" Then Exit For
         key = KeyOfLine(lines(i))
         If key = "reference" Or key = "object" Then
-            If EntryGuid(ValueOfLine(lines(i))) = library.Guid Then
-                AddLibrary = library.Name & " " & library.Guid & _
+            If EntryGuid(ValueOfLine(lines(i))) = EntryGuid(entry) Then
+                AddLibraryLine = name & " " & EntryGuid(entry) & _
                     " is in the project already"
                 Exit Function
             End If
@@ -2248,7 +2324,7 @@ Public Function AddLibrary(ByVal projectPath As String, _
     If last < 0 Then last = lastType
     InsertLine lines, last, entry & ending
     If Not WriteFileText(projectPath, Join(lines, vbLf)) Then
-        AddLibrary = FileTitle(projectPath) & " cannot be written"
+        AddLibraryLine = FileTitle(projectPath) & " cannot be written"
         Exit Function
     End If
     what = "added " & entry
@@ -2259,7 +2335,8 @@ End Function
 ' or what went wrong; `what` says what changed.
 Public Function RemoveLibrary(ByVal projectPath As String, _
                               ByVal target As String, _
-                              what As String) As String
+                              what As String, _
+                              Optional ByVal libraryName As String = "") As String
     Dim library As TypeLibrary, guid As String, fileName As String
     Dim text As String, lines() As String, kept() As String, key As String
     Dim value As String, i As Long, count As Long, removed As Long
@@ -2278,6 +2355,7 @@ Public Function RemoveLibrary(ByVal projectPath As String, _
     Else
         fileName = FileTitle(target)
     End If
+    If Len(libraryName) > 0 Then library.Name = libraryName
     If Not ReadFileText(projectPath, text) Then
         RemoveLibrary = FileTitle(projectPath) & " cannot be read"
         Exit Function

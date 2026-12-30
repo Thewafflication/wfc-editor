@@ -1,0 +1,32 @@
+project Parts.vbp
+setting [Test]
+setting Registry=0
+# Project > Components adds a library of controls to the project, which the
+# designer's list then has; a form that uses one names its library.
+wait 200
+get frmEditor.cboParts listcount
+click frmEditor.mnuComponents
+get frmComponents.lvwLibraries tag
+ui frmComponents.lvwLibraries click c1
+get frmComponents.cmdChange caption
+click frmComponents.cmdChange
+get frmComponents.lblAbout caption
+get frmComponents.cmdChange caption
+click frmComponents.cmdClose
+get frmEditor.cboParts listcount
+ui frmEditor.tvwFiles click f1
+dblclick frmEditor.tvwFiles
+wait 200
+select frmEditor.cboParts 20
+get frmEditor.cboParts text
+click frmEditor.cmdAdd
+wait 200
+click frmEditor.mnuSave
+# A library in use stays.
+click frmEditor.mnuComponents
+click frmComponents.cmdChange
+get frmComponents.lblAbout caption
+click frmComponents.cmdClose
+contains Parts.vbp Object={831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0; MSCOMCTL.OCX
+contains PartsForm.frm Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
+contains PartsForm.frm Begin MSComctlLib.ListView ListView1

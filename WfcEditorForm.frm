@@ -19,6 +19,18 @@ Begin VB.Form frmEditor
       Left            =   120
       Top             =   120
    End
+   Begin VB.Timer tmrLint
+      Interval        =   500
+      Enabled         =   0
+      Left            =   0
+      Top             =   0
+   End
+   Begin VB.Timer tmrGit
+      Interval        =   100
+      Enabled         =   0
+      Left            =   0
+      Top             =   0
+   End
    Begin VB.Timer tmrMargin
       Interval        =   30
       Enabled         =   0
@@ -351,6 +363,143 @@ Begin VB.Form frmEditor
          Caption         =   "Remove"
       End
    End
+   Begin VB.PictureBox paneProblems
+      BorderStyle     =   0
+      Height          =   3000
+      Left            =   0
+      TabIndex        =   300
+      TabStop         =   0
+      Top             =   0
+      Visible         =   0
+      Width           =   3000
+      Begin VB.PictureBox gripProblems
+         BackColor       =   &H00E4DDD1&
+         AutoRedraw      =   -1
+         BorderStyle     =   0
+         Height          =   300
+         Left            =   0
+         TabIndex        =   301
+         TabStop         =   0
+         Top             =   0
+         Width           =   3000
+      End
+      Begin MSComctlLib.ListView lvwProblems
+         Height          =   1500
+         Left            =   0
+         TabIndex        =   302
+         Top             =   330
+         Width           =   3000
+         View            =   3
+         LabelEdit       =   1
+         HideSelection   =   0
+         FullRowSelect   =   -1
+      End
+   End
+   Begin VB.PictureBox paneGit
+      BorderStyle     =   0
+      Height          =   3000
+      Left            =   0
+      TabIndex        =   310
+      TabStop         =   0
+      Top             =   0
+      Visible         =   0
+      Width           =   3000
+      Begin VB.PictureBox gripGit
+         BackColor       =   &H00E4DDD1&
+         AutoRedraw      =   -1
+         BorderStyle     =   0
+         Height          =   300
+         Left            =   0
+         TabIndex        =   311
+         TabStop         =   0
+         Top             =   0
+         Width           =   3000
+      End
+      Begin VB.ComboBox cboGitBranch
+         Height          =   315
+         Left            =   0
+         Style           =   2
+         TabIndex        =   312
+         ToolTipText     =   "The branch; choose another one to go to it"
+         Top             =   345
+         Width           =   2400
+      End
+      Begin VB.CommandButton cmdGitMore
+         Caption         =   "..."
+         Height          =   315
+         Left            =   0
+         TabIndex        =   313
+         ToolTipText     =   "More Git commands"
+         Top             =   0
+         Width           =   900
+      End
+      Begin MSComctlLib.ListView lvwGit
+         Height          =   1500
+         Left            =   0
+         TabIndex        =   314
+         Top             =   720
+         Width           =   3000
+         View            =   3
+         LabelEdit       =   1
+         HideSelection   =   0
+         FullRowSelect   =   -1
+      End
+      Begin VB.CommandButton cmdGitStage
+         Caption         =   "Stage"
+         Height          =   315
+         Left            =   0
+         TabIndex        =   315
+         ToolTipText     =   "Take the selected file into the next commit"
+         Top             =   0
+         Width           =   900
+      End
+      Begin VB.CommandButton cmdGitUnstage
+         Caption         =   "Unstage"
+         Height          =   315
+         Left            =   0
+         TabIndex        =   316
+         ToolTipText     =   "Leave the selected file out of the next commit"
+         Top             =   0
+         Width           =   900
+      End
+      Begin VB.CommandButton cmdGitDiff
+         Caption         =   "Changes"
+         Height          =   315
+         Left            =   0
+         TabIndex        =   317
+         ToolTipText     =   "Show what changed in the selected file"
+         Top             =   0
+         Width           =   900
+      End
+      Begin VB.TextBox txtGitMessage
+         Height          =   720
+         Left            =   0
+         MultiLine       =   -1
+         ScrollBars      =   2
+         TabIndex        =   318
+         ToolTipText     =   "What the commit is about"
+         Top             =   0
+         Width           =   3000
+      End
+      Begin VB.CommandButton cmdGitCommit
+         Caption         =   "Commit"
+         Height          =   315
+         Left            =   0
+         TabIndex        =   319
+         ToolTipText     =   "Commit the staged files"
+         Top             =   0
+         Width           =   900
+      End
+      Begin VB.CommandButton cmdGitPush
+         Caption         =   "Push"
+         Height          =   315
+         Left            =   0
+         TabIndex        =   320
+         ToolTipText     =   "Send the commits to the remote"
+         Top             =   0
+         Width           =   900
+      End
+   End
    Begin VB.PictureBox paneConsole
       Left            =   120
       Top             =   7875
@@ -611,6 +760,12 @@ Begin VB.Form frmEditor
       Begin VB.Menu mnuWatchPane
          Caption         =   "&Watches"
       End
+      Begin VB.Menu mnuProblemsPane
+         Caption         =   "Proble&ms"
+      End
+      Begin VB.Menu mnuGitPane
+         Caption         =   "Source Co&ntrol"
+      End
       Begin VB.Menu mnuCollapse
          Caption         =   "C&ollapse Side"
          Begin VB.Menu mnuCollapseSide
@@ -639,6 +794,9 @@ Begin VB.Form frmEditor
       Begin VB.Menu mnuLineNumbers
          Caption         =   "&Line Numbers"
       End
+      Begin VB.Menu mnuSyntaxColors
+         Caption         =   "Synta&x Colors"
+      End
       Begin VB.Menu mnuShellSeparator
          Caption         =   "-"
       End
@@ -660,6 +818,25 @@ Begin VB.Form frmEditor
       End
       Begin VB.Menu mnuRemoveFile
          Caption         =   "&Remove File..."
+      End
+      Begin VB.Menu mnuBinary
+         Caption         =   "&Binary Data..."
+      End
+      Begin VB.Menu mnuComponentSeparator
+         Caption         =   "-"
+      End
+      Begin VB.Menu mnuComponents
+         Caption         =   "&Components..."
+         Shortcut        =   ^T
+      End
+      Begin VB.Menu mnuReferences
+         Caption         =   "R&eferences..."
+      End
+      Begin VB.Menu mnuPropertySeparator
+         Caption         =   "-"
+      End
+      Begin VB.Menu mnuProjectProperties
+         Caption         =   "&Properties..."
       End
    End
    Begin VB.Menu mnuRunMenu
@@ -737,6 +914,15 @@ Begin VB.Form frmEditor
    End
    Begin VB.Menu mnuTools
       Caption         =   "&Tools"
+      Begin VB.Menu mnuCheckCode
+         Caption         =   "&Check Code"
+      End
+      Begin VB.Menu mnuUseGit
+         Caption         =   "Use &Git"
+      End
+      Begin VB.Menu mnuToolsSeparator
+         Caption         =   "-"
+      End
       Begin VB.Menu mnuOptions
          Caption         =   "&Options..."
       End
@@ -763,6 +949,49 @@ Begin VB.Form frmEditor
          Visible         =   0   'False
       End
    End
+   Begin VB.Menu mnuGit
+      Caption         =   "Git"
+      Visible         =   0   'False
+      Begin VB.Menu mnuGitRefresh
+         Caption         =   "&Refresh"
+      End
+      Begin VB.Menu mnuGitStageAll
+         Caption         =   "Stage &All"
+      End
+      Begin VB.Menu mnuGitDiscard
+         Caption         =   "&Discard Changes..."
+      End
+      Begin VB.Menu mnuGitSeparator
+         Caption         =   "-"
+      End
+      Begin VB.Menu mnuGitFetch
+         Caption         =   "&Fetch"
+      End
+      Begin VB.Menu mnuGitPull
+         Caption         =   "P&ull"
+      End
+      Begin VB.Menu mnuGitPush
+         Caption         =   "&Push"
+      End
+      Begin VB.Menu mnuGitSeparator2
+         Caption         =   "-"
+      End
+      Begin VB.Menu mnuGitBranch
+         Caption         =   "New &Branch..."
+      End
+      Begin VB.Menu mnuGitHistory
+         Caption         =   "&History"
+      End
+      Begin VB.Menu mnuGitFileHistory
+         Caption         =   "History of the &File"
+      End
+      Begin VB.Menu mnuGitSeparator3
+         Caption         =   "-"
+      End
+      Begin VB.Menu mnuGitCreate
+         Caption         =   "&Create Repository"
+      End
+   End
    Begin VB.Menu mnuTree
       Caption         =   "Project file"
       Visible         =   0   'False
@@ -774,6 +1003,9 @@ Begin VB.Form frmEditor
       End
       Begin VB.Menu mnuTreeObject
          Caption         =   "View O&bject"
+      End
+      Begin VB.Menu mnuTreeBinary
+         Caption         =   "&Binary Data..."
       End
       Begin VB.Menu mnuTreeSeparator
          Caption         =   "-"
@@ -852,7 +1084,14 @@ Private watchEditing As String
 Private heldReply As String
 Private quickWatch As String
 Private lineNumbers As Boolean
+Private syntaxColors As Boolean
+Private codeViews() As WfcCodeView  ' of each file, by the same index
 Private marginShown As String
+Private checkCode As Boolean        ' the linter looks at the source
+Private lintQueue As String         ' files to look at, each ended by vbLf
+Private git As WfcGit
+Private gitTask As String           ' what git does in the background
+Private settingGit As Boolean
 Private marginLine As Long
 Private sourceKnown As String
 Private showingSource As Boolean
@@ -897,14 +1136,28 @@ Private Sub Form_Load()
     docks.AddPanel "properties", "Properties", paneInspector, gripInspector, 2400, 1500, 2800, 6180
     docks.AddPanel "watch", "Watches", paneWatch, gripWatch, 1500, 1800, 4500, 5400
     docks.AddPanel "console", "Console", paneConsole, gripConsole, 2400, 1560, 7200, 3120
+    docks.AddPanel "problems", "Problems", paneProblems, gripProblems, 1800, 1200, 7200, 3120
+    docks.AddPanel "git", "Source Control", paneGit, gripGit, 2100, 3600, 3300, 6000
     docks.Places.DockSide "files", "left", 2700
+    docks.Places.DockWith "git", "files"
+    docks.Places.SetOpen "git", False
     docks.Places.DockSide "watch", "right", 3000
     docks.Places.DockBeside "properties", "watch", "left", 2520
     docks.Places.DockSide "console", "bottom", 1830
     docks.Places.SetOpen "watch", False
+    docks.Places.DockWith "problems", "console"
+    docks.Places.Activate "console"
     lvwWatch.ColumnHeaders.Add , "expression", "Expression", 1000
     lvwWatch.ColumnHeaders.Add , "value", "Value", 1150
     lvwWatch.ColumnHeaders.Add , "type", "Type", 800
+    lvwProblems.ColumnHeaders.Add , "message", "Problem", 5400
+    lvwProblems.ColumnHeaders.Add , "file", "File", 1800
+    lvwProblems.ColumnHeaders.Add , "line", "Line", 700
+    lvwProblems.ColumnHeaders.Add , "rule", "Rule", 1800
+    lvwGit.ColumnHeaders.Add , "file", "File", 1500
+    lvwGit.ColumnHeaders.Add , "change", "Change", 900
+    lvwGit.ColumnHeaders.Add , "staged", "Staged", 690
+    Set git = New WfcGit
     editorConsole.Attach txtConsole
     frontShell = -1
     PrepareShells
@@ -928,27 +1181,13 @@ Private Sub Form_Load()
     docks.KeepDefault
     Call docks.Restore(EditorSetting("View", "Layout", ""))
     lineNumbers = EditorNumber("View", "LineNumbers", 1) <> 0
+    syntaxColors = EditorNumber("View", "SyntaxColors", 1) <> 0
+    checkCode = EditorNumber("Lint", "Enabled", 1) <> 0
+    mnuUseGit.Checked = EditorNumber("Git", "Enabled", 1) <> 0
+    ShowGitChoice
     panesReady = True
     SetEditorIcon Me.hwnd
-    cboParts.AddItem "CommandButton"
-    cboParts.AddItem "Label"
-    cboParts.AddItem "TextBox"
-    cboParts.AddItem "CheckBox"
-    cboParts.AddItem "OptionButton"
-    cboParts.AddItem "Frame"
-    cboParts.AddItem "PictureBox"
-    cboParts.AddItem "ListBox"
-    cboParts.AddItem "ComboBox"
-    cboParts.AddItem "HScrollBar"
-    cboParts.AddItem "VScrollBar"
-    cboParts.AddItem "DriveListBox"
-    cboParts.AddItem "DirListBox"
-    cboParts.AddItem "FileListBox"
-    cboParts.AddItem "Image"
-    cboParts.AddItem "Shape"
-    cboParts.AddItem "Line"
-    cboParts.AddItem "Timer"
-    cboParts.ListIndex = 0
+    FillParts
     WidenList cboValue.hwnd, 140
     path = Unquote(Trim$(Command$))
     ShowView False
@@ -1018,6 +1257,8 @@ Private Sub docks_PanelSized(ByVal Key As String)
     Case "properties": SizeInspector
     Case "watch": SizeWatches
     Case "console": SizeConsole
+    Case "problems": SizeProblems
+    Case "git": SizeGit
     Case Else
         PlaceDocument DocumentOf(Key)
         If designing And Not arrangingAll Then DrawLayout
@@ -1112,6 +1353,32 @@ Private Sub SizeWatches()
     cmdWatchRemove.Width = cmdWatchAdd.Width
 End Sub
 
+Private Sub SizeProblems()
+    Dim width As Long
+    width = paneProblems.ScaleWidth
+    If paneProblems.ScaleHeight < 800 Then Exit Sub
+    lvwProblems.Move 0, 330, width, paneProblems.ScaleHeight - 330
+    If width > 6600 Then lvwProblems.ColumnHeaders(1).Width = width - 4700
+End Sub
+
+Private Sub SizeGit()
+    Dim width As Long, room As Long, part As Long
+    width = paneGit.ScaleWidth
+    room = paneGit.ScaleHeight
+    If width < 1200 Or room < 2700 Then Exit Sub
+    part = (width - 120) \ 3
+    cboGitBranch.Width = width - 480
+    cmdGitMore.Move width - 420, 345, 420
+    lvwGit.Move 0, 720, width, room - 2310
+    If width > 2500 Then lvwGit.ColumnHeaders(1).Width = width - 1920
+    cmdGitStage.Move 0, room - 1530, part
+    cmdGitUnstage.Move part + 60, room - 1530, part
+    cmdGitDiff.Move 2 * part + 120, room - 1530, part
+    txtGitMessage.Move 0, room - 1155, width, 750
+    cmdGitCommit.Move 0, room - 345, 2 * part + 60
+    cmdGitPush.Move 2 * part + 120, room - 345, part
+End Sub
+
 Private Sub SizeConsole()
     Dim width As Long, room As Long, y As Long
     width = paneConsole.ScaleWidth
@@ -1142,6 +1409,11 @@ Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
         Cancel = 1
         Exit Sub
     End If
+    If git.Running Then
+        EditorStatus "Git is still busy. Wait for it to finish before closing."
+        Cancel = 1
+        Exit Sub
+    End If
     If Len(toolMode) > 0 Then EndProgram
     If Not MayCloseAll() Then
         Cancel = 1
@@ -1150,6 +1422,8 @@ Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
     CloseAllShells
     If panesReady Then
         panesReady = False
+        tmrLint.Enabled = False
+        CloseCodeViews
         docks.Shutdown
     End If
 End Sub
@@ -1166,6 +1440,8 @@ Private Sub SyncWindowMenus()
     mnuPropertiesPane.Enabled = ExtensionOf(activePath) = "frm"
     mnuConsolePane.Checked = docks.IsShown("console")
     mnuWatchPane.Checked = docks.IsShown("watch")
+    mnuProblemsPane.Checked = docks.IsShown("problems")
+    mnuGitPane.Checked = docks.IsShown("git")
     For i = 0 To 3
         side = SideName(i)
         mnuCollapseSide(i).Checked = docks.IsCollapsed(side)
@@ -1188,6 +1464,11 @@ Private Sub TogglePane(ByVal id As Long)
         End If
     Case 4: docks.SetOpen "console", Not docks.IsShown("console")
     Case 5: docks.SetOpen "watch", Not docks.IsShown("watch")
+    Case 6: docks.SetOpen "problems", Not docks.IsShown("problems")
+    Case 7
+        If Not mnuGitPane.Enabled Then Exit Sub
+        docks.SetOpen "git", Not docks.IsShown("git")
+        If docks.IsShown("git") Then RefreshGit
     End Select
 End Sub
 
@@ -1199,7 +1480,8 @@ End Sub
 Private Sub ChoosePanes()
     TogglePane PaneContextMenu(Me.hwnd, toolBar.Visible, docks.IsShown("files"), _
                               docks.IsShown("properties"), docks.IsShown("console"), _
-                              docks.IsShown("watch"))
+                              docks.IsShown("watch"), docks.IsShown("problems"), _
+                              docks.IsShown("git"), mnuGitPane.Enabled)
 End Sub
 
 Private Sub mnuToolsPane_Click()
@@ -1220,6 +1502,14 @@ End Sub
 
 Private Sub mnuWatchPane_Click()
     TogglePane 5
+End Sub
+
+Private Sub mnuProblemsPane_Click()
+    TogglePane 6
+End Sub
+
+Private Sub mnuGitPane_Click()
+    TogglePane 7
 End Sub
 
 Private Sub mnuCollapseSide_Click(Index As Integer)
@@ -1254,6 +1544,12 @@ Private Sub SyncCommands()
     mnuSource.Checked = Not designing And Len(activePath) > 0
     mnuAddFile.Enabled = cmdLink.Enabled
     mnuRemoveFile.Enabled = cmdUnlink.Enabled
+    mnuComponents.Enabled = cmdLink.Enabled
+    mnuReferences.Enabled = cmdLink.Enabled
+    mnuProjectProperties.Enabled = cmdLink.Enabled
+    mnuBinary.Enabled = Len(BinaryPath()) > 0
+    mnuTreeBinary.Enabled = mnuBinary.Enabled
+    mnuCheckCode.Checked = checkCode
     mnuRun.Enabled = Len(runTarget) > 0 And Len(toolMode) = 0
     mnuBuild.Enabled = mnuRun.Enabled
     mnuDebug.Enabled = mnuRun.Enabled Or debugPaused
@@ -1274,6 +1570,7 @@ Private Sub SyncCommands()
     mnuQuickWatch.Enabled = debugPaused
     SyncWatchCommands
     mnuLineNumbers.Checked = lineNumbers
+    mnuSyntaxColors.Checked = syntaxColors
     ' The debugger names lines of the source it started with.
     For i = 0 To documentCount
         txtSource(i).Locked = i = 0 Or toolMode = "debug"
@@ -1429,6 +1726,9 @@ End Sub
 Public Function PickPath(ByVal title As String, ByVal filter As String, _
                           ByVal current As String, ByVal saveAs As Boolean, _
                           Optional ByVal suffix As String = "exe") As String
+    ' (The tests have no user to choose a file.)
+    PickPath = EditorSetting("Test", "Pick", "")
+    If Len(PickPath) > 0 Then Exit Function
     On Error GoTo Cancelled
     dlgFile.CancelError = True
     dlgFile.DialogTitle = title
@@ -1450,10 +1750,11 @@ End Function
 Private Sub OpenFromDialog()
     Dim path As String, i As Long
     path = PickPath("Open Visual Basic file", _
-        "Visual Basic files|*.vbp;*.frm;*.bas;*.cls;*.ctl|All files|*.*", _
+        "Visual Basic files|*.vbp;*.frm;*.bas;*.cls;*.ctl;*.frx;*.ctx;*.res|All files|*.*", _
         workspacePath, False)
     If Len(path) = 0 Then Exit Sub
     path = FullEditorPath(path)
+    If IsBinary(path) Then ShowBinary path: Exit Sub
     For i = 0 To fileCount - 1
         If LCase$(files(i)) = LCase$(path) Then
             LoadDocument files(i)
@@ -1572,6 +1873,12 @@ Private Sub SetWorkspace(ByVal path As String)
     End If
     txtWorkspace.Text = workspacePath
     LoadFileList
+    FillParts
+    ForgetProblems
+    ShowProblems
+    LintProject
+    Call git.OpenFolder(FolderOf(workspacePath))
+    If docks.IsShown("git") Then RefreshGit
 End Sub
 
 Private Sub AddFileToList(ByVal path As String, ByVal kind As String, ByVal name As String)
@@ -1879,6 +2186,10 @@ Private Function FreeDocument() As Long
     header.Visible = True
     Load txtSource(i)
     Set txtSource(i).Container = pane
+    ReDim Preserve codeViews(0 To i)
+    Set codeViews(i) = New WfcCodeView
+    codeViews(i).Colored = syntaxColors
+    codeViews(i).Attach txtSource(i)
     Load picMargin(i)
     Set picMargin(i).Container = pane
     Load picLayout(i)
@@ -2119,6 +2430,7 @@ Private Sub LoadDocument(ByVal path As String)
         FocusDocument
         Exit Sub
     End If
+    If IsBinary(path) Then ShowBinary path: Exit Sub
     If Not IsSource(path) Then
         EditorStatus "This project member is a binary resource."
         Exit Sub
@@ -2147,6 +2459,7 @@ Private Sub LoadDocument(ByVal path As String)
     EditorStatus "Opened " & FileTitle(path)
     ShowView ExtensionOf(path) = "frm"
     FocusDocument
+    QueueLint path
 End Sub
 
 Private Function WindowsLines(ByVal text As String) As String
@@ -2171,6 +2484,8 @@ Private Sub txtSource_Change(Index As Integer)
     If showingSource Or borrowing Then Exit Sub
     If Index <> current Then ActivateDocument Index
     If Index <> current Or Len(activePath) = 0 Or designing Then Exit Sub
+    codeViews(Index).TextChanged
+    QueueLint activePath
     lblDocument.Caption = FileTitle(activePath) & " *"
     docks.SetTitle DocumentKey(current), lblDocument.Caption
     If FileHasBreakpoints(FileTitle(activePath)) Then
@@ -2207,6 +2522,8 @@ Private Function SaveDocument() As Boolean
             SelectFileInList
         End If
         EditorStatus "Saved " & FileTitle(activePath)
+        QueueLint activePath
+        If docks.IsShown("git") Then RefreshGit
     End If
     ShowTitle
     SaveDocument = True
@@ -2233,14 +2550,19 @@ End Function
 
 ' Before the project file changes on the disk: what the user wrote in it.
 Private Function SaveProjectFile() As Boolean
+    SaveProjectFile = SaveFile(workspacePath)
+End Function
+
+' Writes what the user changed in a file that is open; true when it is not.
+Private Function SaveFile(ByVal path As String) As Boolean
     Dim before As Long
-    SaveProjectFile = True
-    If FindDocument(workspacePath) = 0 Then Exit Function
+    SaveFile = True
+    If FindDocument(path) = 0 Then Exit Function
     before = current
     SyncSource
     borrowing = True
-    UseDocument FindDocument(workspacePath)
-    SaveProjectFile = SaveDocument()
+    UseDocument FindDocument(path)
+    SaveFile = SaveDocument()
     UseDocument before
     borrowing = False
     ShowTitle
@@ -2248,13 +2570,17 @@ End Function
 
 ' And after it: its text on the disk.
 Private Sub ReloadProjectFile()
+    ReloadFile workspacePath
+End Sub
+
+Private Sub ReloadFile(ByVal path As String)
     Dim before As Long, text As String
-    If FindDocument(workspacePath) = 0 Then Exit Sub
-    If Not ReadFileText(workspacePath, text) Then Exit Sub
+    If FindDocument(path) = 0 Then Exit Sub
+    If Not ReadFileText(path, text) Then Exit Sub
     before = current
     SyncSource
     borrowing = True
-    UseDocument FindDocument(workspacePath)
+    UseDocument FindDocument(path)
     savedText = text
     documentText = text
     hasUndo = False
@@ -2296,7 +2622,9 @@ Private Sub AfterProjectEdit(ByVal problem As String, ByVal detail As String)
     End If
     ReloadProjectFile
     LoadFileList
+    FillParts
     SelectFileInList
+    LintProject
     EditorStatus detail
 End Sub
 
@@ -2316,6 +2644,7 @@ Private Sub ShowSource()
     showingSource = True
     sourceBox.Text = WindowsLines(documentText)
     showingSource = False
+    codeViews(current).TextChanged
     sourceShown = sourceBox.Text
     sourceKnown = sourceShown
 End Sub
@@ -2930,7 +3259,607 @@ Private Sub cmdAdd_Click()
     Dim changed As String
     If ItemCount = 0 Then Exit Sub
     changed = AddLayoutItem(documentText, picked, cboParts.Text)
-    If Len(changed) > 0 Then CommitLayout changed
+    If Len(changed) > 0 Then CommitLayout WithObjectLine(changed, LibraryOf(cboParts.Text))
+End Sub
+
+' The toolbox: the controls of Visual Basic, then those of the libraries and
+' the user controls of the project.
+Private Sub FillParts()
+    Dim entries() As KeyEntry, n As Long, i As Long, name As Variant, before As String
+    Dim project As String, control As String
+    before = cboParts.Text
+    cboParts.Clear
+    For Each name In Array("CommandButton", "Label", "TextBox", "CheckBox", "OptionButton", _
+                           "Frame", "PictureBox", "ListBox", "ComboBox", "HScrollBar", _
+                           "VScrollBar", "DriveListBox", "DirListBox", "FileListBox", _
+                           "Image", "Shape", "Line", "Timer")
+        cboParts.AddItem name
+    Next name
+    If ExtensionOf(workspacePath) = "vbp" Then
+        n = ReadKeyFile(workspacePath, entries)
+        For i = 0 To n - 1
+            If LCase$(entries(i).Key) = "name" Then project = Unquote(entries(i).Value)
+        Next i
+        For i = 0 To n - 1
+            Select Case LCase$(entries(i).Key)
+            Case "object"
+                For Each name In Split(ControlClasses(entries(i).Value, _
+                                                      FolderOf(workspacePath)), " ")
+                    cboParts.AddItem name
+                Next name
+            Case "usercontrol"
+                control = ObjectName(ResolvePath(FolderOf(workspacePath), _
+                                                 Unquote(MemberFile(entries(i).Value))))
+                If Len(control) > 0 And Len(project) > 0 Then
+                    cboParts.AddItem project & "." & control
+                End If
+            End Select
+        Next i
+    End If
+    cboParts.ListIndex = 0
+    For i = 0 To cboParts.ListCount - 1
+        If cboParts.List(i) = before Then cboParts.ListIndex = i
+    Next i
+End Sub
+
+' What the project says about the library of a control of the toolbox.
+Private Function LibraryOf(ByVal kind As String) As String
+    Dim entries() As KeyEntry, n As Long, i As Long
+    If InStr(kind, ".") = 0 Or ExtensionOf(workspacePath) <> "vbp" Then Exit Function
+    n = ReadKeyFile(workspacePath, entries)
+    For i = 0 To n - 1
+        If LCase$(entries(i).Key) = "object" Then
+            If InStr(" " & ControlClasses(entries(i).Value, FolderOf(workspacePath)) & " ", _
+                     " " & kind & " ") > 0 Then LibraryOf = entries(i).Value
+        End If
+    Next i
+End Function
+
+' ---- Dialogs for the project file and for binary files.
+
+Private Sub mnuProjectProperties_Click()
+    Dim text As String, problem As String
+    If Not SaveProjectFile() Then Exit Sub
+    If Not ReadFileText(workspacePath, text) Then
+        EditorStatus "Cannot read " & FileTitle(workspacePath) & "."
+        Exit Sub
+    End If
+    frmProject.Prepare workspacePath, text
+    frmProject.Show vbModal, Me
+    If frmProject.Accepted Then
+        If frmProject.Text <> text Then
+            problem = SaveEditorFile(workspacePath, text, frmProject.Text)
+            AfterProjectEdit problem, "Changed the properties of " & FileTitle(workspacePath) & "."
+        End If
+    End If
+    Unload frmProject
+End Sub
+
+Private Sub mnuComponents_Click()
+    ShowLibraries True
+End Sub
+
+Private Sub mnuReferences_Click()
+    ShowLibraries False
+End Sub
+
+Private Sub ShowLibraries(ByVal controls As Boolean)
+    If Not SaveProjectFile() Then Exit Sub
+    Screen.MousePointer = 11
+    frmComponents.Prepare workspacePath, controls
+    Screen.MousePointer = 0
+    frmComponents.Show vbModal, Me
+    If frmComponents.Changed Then AfterProjectEdit "", frmComponents.Report
+    Unload frmComponents
+End Sub
+
+Private Function IsBinary(ByVal path As String) As Boolean
+    Select Case ExtensionOf(path)
+    Case "frx", "ctx", "pgx", "dox", "dsx", "res": IsBinary = True
+    End Select
+End Function
+
+' The form or resource file whose binary data the command shows: the one
+' selected in the tree, or the one in use.
+Private Function BinaryPath() As String
+    If ChosenFile() >= 0 Then BinaryPath = files(ChosenFile())
+    If Len(BinaryPath) = 0 Or ExtensionOf(BinaryPath) = "vbp" Then BinaryPath = activePath
+    Select Case ExtensionOf(BinaryPath)
+    Case "frm", "ctl", "pag", "dob", "res"
+    Case Else: BinaryPath = ""
+    End Select
+End Function
+
+Private Sub mnuBinary_Click()
+    If Len(BinaryPath()) > 0 Then ShowBinary BinaryPath()
+End Sub
+
+Private Sub mnuTreeBinary_Click()
+    mnuBinary_Click
+End Sub
+
+' The records of a binary file. They belong to the form file beside it, whose
+' text on the disk they change.
+Private Sub ShowBinary(ByVal path As String)
+    Dim form As String
+    form = path
+    If ExtensionOf(path) <> "res" And IsBinary(path) Then form = TextFileFor(path)
+    If Len(form) = 0 Or Not FileExists(form) Then
+        EditorStatus "The form of " & FileTitle(path) & " is missing."
+        Exit Sub
+    End If
+    If Not SaveFile(form) Then Exit Sub
+    If frmRecords.Prepare(form) Then
+        frmRecords.Show vbModal, Me
+        If frmRecords.Changed Then
+            ReloadFile form
+            If current > 0 And LCase$(activePath) = LCase$(form) Then ShowView designing
+            EditorStatus "Changed the binary data of " & FileTitle(form) & "."
+        End If
+    End If
+    Unload frmRecords
+End Sub
+
+' ---- The linter: marks under the source, and the list of problems.
+
+' Looks at a file soon: when the user pauses, for the one that is typed in.
+Private Sub QueueLint(ByVal path As String)
+    If Not checkCode Or Not CanLint(path) Then Exit Sub
+    lintQueue = path & vbLf & Replace(lintQueue, path & vbLf, "")
+    tmrLint.Enabled = False
+    tmrLint.Interval = 500
+    tmrLint.Enabled = True
+End Sub
+
+Private Sub LintProject()
+    Dim i As Long
+    For i = fileCount - 1 To 0 Step -1
+        QueueLint files(i)
+    Next i
+End Sub
+
+' One file at each tick, so that the editor stays quick.
+Private Sub tmrLint_Timer()
+    Dim path As String, at As Long, text As String, wrong As String, index As Long
+    at = InStr(lintQueue, vbLf)
+    If at > 0 Then
+        path = Left$(lintQueue, at - 1)
+        lintQueue = Mid$(lintQueue, at + 1)
+        index = FindDocument(path)
+        If index = 0 Then
+            If ReadFileText(path, text) Then wrong = CheckSource(path, text)
+        Else
+            If index <> current Then
+                text = documents(index).Content
+            ElseIf designing Then
+                text = documentText
+            Else
+                text = sourceBox.Text
+            End If
+            wrong = CheckSource(path, text)
+            MarkProblems index, path
+        End If
+        If Len(wrong) > 0 Then EditorStatus "The .vb6lint file has a line without sense: " & wrong
+    End If
+    tmrLint.Interval = 1
+    If Len(lintQueue) > 0 Then Exit Sub
+    tmrLint.Enabled = False
+    ShowProblems
+End Sub
+
+Private Sub MarkProblems(ByVal index As Long, ByVal path As String)
+    Dim i As Long
+    codeViews(index).ClearMarks
+    For i = 0 To ProblemCount - 1
+        If LCase$(Problems(i).Path) = LCase$(path) Then
+            codeViews(index).AddMark Problems(i).Line, Problems(i).Column, _
+                                     Problems(i).Length, ProblemColor(Problems(i).Severity)
+        End If
+    Next i
+    codeViews(index).Refresh True
+End Sub
+
+' The list, in the order of the project's files.
+Private Sub ShowProblems()
+    Dim i As Long, k As Long, item As MSComctlLib.ListItem, serious As Long
+    lvwProblems.ListItems.Clear
+    For k = 0 To fileCount
+        For i = 0 To ProblemCount - 1
+            If ProblemPlace(Problems(i).Path) = k Then
+                If lvwProblems.ListItems.Count < 500 Then
+                    Set item = lvwProblems.ListItems.Add(, "p" & CStr(i), Problems(i).Message)
+                    item.SubItems(1) = FileTitle(Problems(i).Path)
+                    item.SubItems(2) = CStr(Problems(i).Line)
+                    item.SubItems(3) = Problems(i).Rule
+                    item.ForeColor = IIf(Problems(i).Severity = LintError, &HC0&, &H80000008)
+                End If
+                If Problems(i).Severity >= LintWarning Then serious = serious + 1
+            End If
+        Next i
+    Next k
+    docks.SetTitle "problems", "Problems" & _
+        IIf(ProblemCount > 0, " (" & CStr(ProblemCount) & ")", "")
+    lvwProblems.Tag = CStr(ProblemCount) & " problems, " & CStr(serious) & " serious"
+End Sub
+
+' The place of a file in the project; behind the others when it is not in it.
+Private Function ProblemPlace(ByVal path As String) As Long
+    Dim i As Long
+    ProblemPlace = fileCount
+    For i = 0 To fileCount - 1
+        If LCase$(files(i)) = LCase$(path) Then ProblemPlace = i: Exit Function
+    Next i
+End Function
+
+Private Sub lvwProblems_DblClick()
+    If lvwProblems.ListItems.Count = 0 Then Exit Sub
+    If lvwProblems.SelectedItem Is Nothing Then Exit Sub
+    GoToProblem CLng(Mid$(lvwProblems.SelectedItem.Key, 2))
+End Sub
+
+Private Sub lvwProblems_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = 13 Then lvwProblems_DblClick
+End Sub
+
+Private Sub GoToProblem(ByVal index As Long)
+    Dim place As SourceProblem, start As Long, i As Long
+    If index >= ProblemCount Then Exit Sub
+    place = Problems(index)
+    LoadDocument place.Path
+    If LCase$(activePath) <> LCase$(place.Path) Then Exit Sub
+    If designing Then ShowView False
+    start = 1
+    For i = 2 To place.Line
+        start = InStr(start, sourceBox.Text, vbLf)
+        If start = 0 Then Exit Sub
+        start = start + 1
+    Next i
+    sourceBox.SelStart = start + place.Column - 2
+    sourceBox.SelLength = place.Length
+    FocusDocument
+End Sub
+
+Private Sub mnuCheckCode_Click()
+    Dim i As Long
+    checkCode = Not checkCode
+    KeepEditorSetting "Lint", "Enabled", IIf(checkCode, "1", "0")
+    If checkCode Then
+        LintProject
+        For i = 1 To documentCount
+            If IsOpen(i) Then QueueLint PathOf(i)
+        Next i
+    Else
+        tmrLint.Enabled = False
+        lintQueue = ""
+        ForgetProblems
+        For i = 1 To documentCount
+            codeViews(i).ClearMarks
+            codeViews(i).Refresh True
+        Next i
+        ShowProblems
+    End If
+    SyncCommands
+End Sub
+
+' ---- Git, for those who want it: the panel Source Control.
+
+Private Sub mnuUseGit_Click()
+    mnuUseGit.Checked = Not mnuUseGit.Checked
+    KeepEditorSetting "Git", "Enabled", IIf(mnuUseGit.Checked, "1", "0")
+    ShowGitChoice
+    If mnuUseGit.Checked And Not git.Available Then
+        EditorStatus "There is no git.exe on this PC."
+    ElseIf docks.IsShown("git") <> mnuUseGit.Checked Then
+        TogglePane 7
+    End If
+    ArrangeEditor
+End Sub
+
+Private Sub ShowGitChoice()
+    mnuGitPane.Visible = mnuUseGit.Checked
+    mnuGitPane.Enabled = mnuUseGit.Checked And git.Available
+    docks.SetAvailable "git", mnuGitPane.Enabled
+End Sub
+
+' The state of the repository: its branches and the files that changed.
+Private Sub RefreshGit()
+    Dim i As Long, item As MSComctlLib.ListItem, before As String, some As Boolean
+    If git.Running Then Exit Sub
+    If lvwGit.ListItems.Count > 0 Then
+        If Not lvwGit.SelectedItem Is Nothing Then before = lvwGit.SelectedItem.Text
+    End If
+    settingGit = True
+    cboGitBranch.Clear
+    lvwGit.ListItems.Clear
+    some = Len(git.Root) > 0
+    If some Then some = git.ReadBranches()
+    If some Then
+        For i = 0 To git.BranchCount - 1
+            cboGitBranch.AddItem git.BranchName(i)
+        Next i
+        some = git.ReadStatus()
+    End If
+    If some Then
+        If git.Unborn Then cboGitBranch.AddItem git.Branch
+        For i = 0 To cboGitBranch.ListCount - 1
+            If cboGitBranch.List(i) = git.Branch Then cboGitBranch.ListIndex = i
+        Next i
+        For i = 0 To git.FileCount - 1
+            Set item = lvwGit.ListItems.Add(, "g" & CStr(i), git.FilePath(i))
+            item.SubItems(1) = ChangeName(i)
+            If git.FileStaged(i) <> " " And git.FileStaged(i) <> "U" Then
+                item.SubItems(2) = IIf(git.FileChanged(i) = " ", "Yes", "Partly")
+            End If
+            If item.Text = before Then Set lvwGit.SelectedItem = item
+        Next i
+        lvwGit.Tag = CStr(git.FileCount) & " changed"
+        cmdGitPush.Caption = "Push" & IIf(git.Ahead > 0, " (" & CStr(git.Ahead) & ")", "")
+        docks.SetTitle "git", "Source Control"
+    Else
+        lvwGit.Tag = "no repository"
+        docks.SetTitle "git", "No repository"
+    End If
+    settingGit = False
+    SyncGit
+End Sub
+
+Private Function ChangeName(ByVal index As Long) As String
+    Dim letter As String
+    letter = git.FileChanged(index)
+    If letter = " " Then letter = git.FileStaged(index)
+    Select Case letter
+    Case "M": ChangeName = "Changed"
+    Case "A", "?": ChangeName = "New"
+    Case "D": ChangeName = "Deleted"
+    Case "R": ChangeName = "Renamed"
+    Case "C": ChangeName = "Copied"
+    Case "U": ChangeName = "Conflict"
+    Case Else: ChangeName = letter
+    End Select
+End Function
+
+' The place of the selected file in `git`, or -1.
+Private Function ChosenChange() As Long
+    ChosenChange = -1
+    If lvwGit.ListItems.Count = 0 Then Exit Function
+    If lvwGit.SelectedItem Is Nothing Then Exit Function
+    ChosenChange = CLng(Mid$(lvwGit.SelectedItem.Key, 2))
+End Function
+
+Private Sub SyncGit()
+    Dim some As Boolean, chosen As Long, free As Boolean
+    free = Len(gitTask) = 0
+    some = Len(git.Root) > 0 And free
+    chosen = ChosenChange()
+    cboGitBranch.Enabled = some
+    lvwGit.Enabled = free
+    txtGitMessage.Enabled = some
+    cmdGitCommit.Enabled = some
+    cmdGitPush.Enabled = some And Not git.Unborn
+    cmdGitStage.Enabled = False
+    cmdGitUnstage.Enabled = False
+    If some And chosen >= 0 Then
+        cmdGitStage.Enabled = git.FileChanged(chosen) <> " "
+        cmdGitUnstage.Enabled = git.FileStaged(chosen) <> " "
+    End If
+    cmdGitDiff.Enabled = some And chosen >= 0
+    mnuGitRefresh.Enabled = free
+    mnuGitStageAll.Enabled = some And lvwGit.ListItems.Count > 0
+    mnuGitDiscard.Enabled = False
+    If cmdGitStage.Enabled Then mnuGitDiscard.Enabled = git.FileChanged(chosen) <> "?"
+    mnuGitFetch.Enabled = some
+    mnuGitPull.Enabled = some
+    mnuGitPush.Enabled = cmdGitPush.Enabled
+    mnuGitBranch.Enabled = some
+    mnuGitHistory.Enabled = some And Not git.Unborn
+    mnuGitFileHistory.Enabled = mnuGitHistory.Enabled And chosen >= 0
+    mnuGitCreate.Enabled = Len(git.Root) = 0 And Len(workspacePath) > 0
+End Sub
+
+Private Sub lvwGit_ItemClick(ByVal Item As MSComctlLib.ListItem)
+    SyncGit
+End Sub
+
+' A double click opens the file.
+Private Sub lvwGit_DblClick()
+    Dim path As String
+    If ChosenChange() < 0 Then Exit Sub
+    path = git.Root & "\" & git.FilePath(ChosenChange())
+    If FileExists(path) And (IsSource(path) Or IsBinary(path)) Then LoadDocument path
+End Sub
+
+Private Sub cmdGitMore_Click()
+    PopupMenu mnuGit
+End Sub
+
+' What git did, or why it did not; then the list again.
+Private Sub AfterGit(ByVal done As Boolean, ByVal what As String)
+    EditorStatus IIf(done, what, "Git: " & git.ErrorText)
+    RefreshGit
+End Sub
+
+Private Sub cmdGitStage_Click()
+    Dim path As String
+    If ChosenChange() < 0 Then Exit Sub
+    If Not SaveAll() Then Exit Sub
+    path = git.FilePath(ChosenChange())
+    AfterGit git.Stage(path), "Staged " & path & "."
+End Sub
+
+Private Sub cmdGitUnstage_Click()
+    Dim path As String
+    If ChosenChange() < 0 Then Exit Sub
+    path = git.FilePath(ChosenChange())
+    AfterGit git.Unstage(path), "Unstaged " & path & "."
+End Sub
+
+Private Sub mnuGitStageAll_Click()
+    If Not SaveAll() Then Exit Sub
+    AfterGit git.StageAll(), "Staged every change."
+End Sub
+
+Private Sub mnuGitDiscard_Click()
+    Dim path As String
+    If ChosenChange() < 0 Then Exit Sub
+    path = git.FilePath(ChosenChange())
+    If MsgBox("Discard the changes in " & path & "? They cannot be brought back.", _
+              vbYesNo Or vbExclamation Or vbDefaultButton2, "WFC Editor") <> vbYes Then Exit Sub
+    AfterGit git.Discard(path), "Discarded the changes in " & path & "."
+    ReloadOpenFiles
+End Sub
+
+' After git changed files: their new text, where the user has written nothing.
+Private Sub ReloadOpenFiles()
+    Dim i As Long, text As String, before As Long
+    SyncSource
+    before = current
+    For i = 1 To documentCount
+        If IsOpen(i) Then
+            borrowing = True
+            UseDocument i
+            borrowing = False
+            If documentText = savedText And ReadFileText(activePath, text) Then
+                If text <> savedText Then
+                    savedText = text
+                    documentText = text
+                    hasUndo = False
+                    If Not designing Then ShowSource
+                    QueueLint activePath
+                End If
+            End If
+            borrowing = True
+            UseDocument before
+            borrowing = False
+        End If
+    Next i
+    If designing Then RefreshLayouts
+    LoadFileList
+    FillParts
+    SelectFileInList
+    ShowTitle
+End Sub
+
+Private Sub cmdGitDiff_Click()
+    Dim path As String, text As String, i As Long
+    i = ChosenChange()
+    If i < 0 Then Exit Sub
+    path = git.FilePath(i)
+    If git.FileChanged(i) = "?" Then
+        If Not ReadFileText(git.Root & "\" & path, text) Then text = "This is a new folder."
+        text = "New file, not staged." & vbCrLf & vbCrLf & text
+    Else
+        If git.FileStaged(i) <> " " Then
+            text = "Staged for the next commit:" & vbLf & vbLf & git.Diff(path, True) & vbLf
+        End If
+        If git.FileChanged(i) <> " " Then text = text & git.Diff(path)
+        If Len(text) = 0 Then text = git.ErrorText
+    End If
+    frmText.ShowText "Changes - " & path, text, Me
+End Sub
+
+Private Sub cmdGitCommit_Click()
+    Dim i As Long, staged As Long
+    If Len(Trim$(Replace(txtGitMessage.Text, vbCrLf, ""))) = 0 Then
+        EditorStatus "Write what the commit is about."
+        Exit Sub
+    End If
+    If Not SaveAll() Then Exit Sub
+    RefreshGit
+    For i = 0 To git.FileCount - 1
+        If git.FileStaged(i) <> " " Then staged = staged + 1
+    Next i
+    If staged = 0 Then
+        If git.FileCount = 0 Then EditorStatus "Nothing has changed since the last commit.": Exit Sub
+        If MsgBox("Nothing is staged. Commit all " & CStr(git.FileCount) & " changed files?", _
+                  vbYesNo Or vbQuestion, "WFC Editor") <> vbYes Then Exit Sub
+        If Not git.StageAll() Then AfterGit False, "": Exit Sub
+    End If
+    git.Background = True
+    StartGit git.Commit(txtGitMessage.Text), "Commit"
+End Sub
+
+Private Sub cmdGitPush_Click()
+    git.Background = True
+    StartGit git.Push(), "Push"
+End Sub
+
+Private Sub mnuGitPush_Click()
+    cmdGitPush_Click
+End Sub
+
+Private Sub mnuGitPull_Click()
+    If Not SaveAll() Then Exit Sub
+    git.Background = True
+    StartGit git.Pull(), "Pull"
+End Sub
+
+Private Sub mnuGitFetch_Click()
+    git.Background = True
+    StartGit git.Fetch(), "Fetch"
+End Sub
+
+' These may take long (hooks, the network), so the editor goes on meanwhile.
+Private Sub StartGit(ByVal started As Boolean, ByVal task As String)
+    git.Background = False
+    If Not started Then AfterGit False, "": Exit Sub
+    gitTask = task
+    EditorStatus task & "..."
+    SyncGit
+    tmrGit.Enabled = True
+End Sub
+
+Private Sub tmrGit_Timer()
+    Dim task As String
+    If git.Running Then Exit Sub
+    tmrGit.Enabled = False
+    task = gitTask
+    gitTask = ""
+    If git.Succeeded And task = "Commit" Then txtGitMessage.Text = ""
+    AfterGit git.Succeeded, task & " done."
+    If task = "Pull" Then ReloadOpenFiles
+End Sub
+
+Private Sub cboGitBranch_Click()
+    Dim name As String
+    If settingGit Or cboGitBranch.ListIndex < 0 Then Exit Sub
+    name = cboGitBranch.Text
+    If name = git.Branch Or Not SaveAll() Then Exit Sub
+    AfterGit git.SwitchBranch(name), "On branch " & name & "."
+    ReloadOpenFiles
+End Sub
+
+Private Sub mnuGitBranch_Click()
+    Dim name As String
+    name = Trim$(InputBox("The name of the new branch:", "New Branch"))
+    If Len(name) > 0 Then AfterGit git.CreateBranch(name), "On the new branch " & name & "."
+End Sub
+
+Private Sub mnuGitRefresh_Click()
+    Call git.OpenFolder(FolderOf(workspacePath))
+    RefreshGit
+End Sub
+
+Private Sub mnuGitCreate_Click()
+    AfterGit git.CreateRepository(FolderOf(workspacePath)), _
+             "Created a repository for " & FileTitle(workspacePath) & "."
+End Sub
+
+Private Sub mnuGitHistory_Click()
+    ShowHistory ""
+End Sub
+
+Private Sub mnuGitFileHistory_Click()
+    If ChosenChange() >= 0 Then ShowHistory git.FilePath(ChosenChange())
+End Sub
+
+Private Sub ShowHistory(ByVal path As String)
+    Dim i As Long, text As String
+    If Not git.ReadLog(200, path) Then AfterGit False, "": Exit Sub
+    For i = 0 To git.LogCount - 1
+        text = text & git.LogHash(i) & "  " & git.LogDate(i) & "  " & git.LogAuthor(i) & _
+            vbCrLf & "    " & git.LogSubject(i) & vbCrLf
+    Next i
+    frmText.ShowText "History" & IIf(Len(path) > 0, " - " & path, ""), text, Me
 End Sub
 
 Private Sub CommitLayout(ByVal changed As String)
@@ -3022,7 +3951,6 @@ Private Sub RunProject()
 End Sub
 
 Private Sub BuildProject()
-    Dim path As String
     If Len(runTarget) = 0 Or Len(toolMode) > 0 Then Exit Sub
     buildOutput = BuildTarget()
     If StartTool("build", "--build " & Arg(runTarget) & " -o " & Arg(buildOutput)) Then
@@ -3210,8 +4138,42 @@ Private Sub PlaceSource(ByVal x As Long, ByVal y As Long, _
     If side > 0 Then marginBox.Move x, y, side, height
     sourceBox.Move x + side, y, width - side, height
     marginBox.Visible = side > 0
-    If side > 0 Then tmrMargin.Enabled = True
     If side > 0 Then DrawMargin True
+    ShowColors current
+    tmrMargin.Enabled = True
+End Sub
+
+' The source of an open file in colors, and the line where the program stands.
+Private Sub ShowColors(ByVal index As Long)
+    Dim standing As Long
+    If index < 1 Then Exit Sub
+    If debugPaused And LCase$(FileTitle(PathOf(index))) = LCase$(debugFile) Then
+        standing = debugLine
+    End If
+    codeViews(index).StandingLine = standing
+    codeViews(index).Refresh False
+End Sub
+
+Private Function PathOf(ByVal index As Long) As String
+    PathOf = IIf(index = current, activePath, documents(index).Path)
+End Function
+
+Private Sub CloseCodeViews()
+    Dim i As Long
+    tmrMargin.Enabled = False
+    For i = 1 To documentCount
+        codeViews(i).Shutdown
+    Next i
+End Sub
+
+Private Sub mnuSyntaxColors_Click()
+    Dim i As Long
+    syntaxColors = Not syntaxColors
+    KeepEditorSetting "View", "SyntaxColors", IIf(syntaxColors, "1", "0")
+    For i = 1 To documentCount
+        codeViews(i).Colored = syntaxColors
+    Next i
+    SyncCommands
 End Sub
 
 ' Room for the marker and at least three digits, in twips.
@@ -3287,9 +4249,10 @@ Private Sub tmrMargin_Timer()
     before = current
     borrowing = True
     For i = 1 To documentCount
-        If IsOpen(i) And picMargin(i).Visible And docks.IsShown(DocumentKey(i)) Then
+        If IsOpen(i) And txtSource(i).Visible And docks.IsShown(DocumentKey(i)) Then
             UseDocument i
             DrawMargin False
+            ShowColors i
             some = True
         End If
     Next i

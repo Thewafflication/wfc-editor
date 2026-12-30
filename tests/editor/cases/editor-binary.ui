@@ -1,0 +1,38 @@
+project Parts.vbp
+# Binary Data shows what a form keeps in its .frx and what a .res file has, and
+# changes it.
+wait 200
+ui frmEditor.tvwFiles click f1
+click frmEditor.mnuTreeBinary
+get frmRecords.lvwRecords tag
+get frmRecords.txtPreview visible
+ui frmRecords.lvwRecords click 4
+get frmRecords.txtPreview text
+let frmRecords.txtPreview text One
+click frmRecords.cmdApply
+get frmRecords.lblStatus caption
+get frmRecords.txtPreview text
+answer msgbox 6
+ui frmRecords.lvwRecords click 2
+click frmRecords.cmdClear
+get frmRecords.lblStatus caption
+get frmRecords.lvwRecords tag
+click frmRecords.cmdClose
+ui frmEditor.tvwFiles click f3
+dblclick frmEditor.tvwFiles
+wait 100
+get frmRecords.lvwRecords tag
+get frmRecords.txtPreview text
+let frmRecords.txtPreview text 101=Good day
+click frmRecords.cmdApply
+get frmRecords.lblStatus caption
+let frmRecords.txtPreview text 500=Elsewhere
+click frmRecords.cmdApply
+get frmRecords.lblStatus caption
+ui frmRecords.lvwRecords click 5
+answer msgbox 6
+click frmRecords.cmdClear
+get frmRecords.lblStatus caption
+get frmRecords.lvwRecords tag
+click frmRecords.cmdClose
+get frmEditor.txtConsole text

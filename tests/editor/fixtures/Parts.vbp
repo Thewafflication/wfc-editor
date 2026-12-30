@@ -1,0 +1,11 @@
+Type=Exe
+Form=PartsForm.frm
+Module=PartsMain; PartsMain.bas
+ResFile32="Parts.res"
+Startup="PartsForm"
+Name="Parts"
+ExeName32="Parts.exe"
+VersionCompanyName="Example"
+
+[Kept]
+By=Someone

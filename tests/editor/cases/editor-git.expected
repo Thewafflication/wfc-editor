@@ -1,0 +1,27 @@
+frmEditor.mnuGitPane.enabled = True
+frmEditor.lvwGit.tag = no repository
+frmEditor.cmdGitCommit.enabled = False
+frmEditor.lvwGit.tag = 26 changed
+frmEditor.cboGitBranch.text = main
+frmEditor.cmdGitUnstage.enabled = True
+frmEditor.txtGitMessage.text = 
+frmEditor.lvwGit.tag = 1 changed
+frmEditor.cboGitBranch.text = next
+frmEditor.lvwGit.tag = 0 changed
+frmEditor.txtConsole.text = WFC Editor
+Opened Parts.vbp. Double-click a file to edit it.
+Created a repository for Parts.vbp.
+Staged Broken.vbp.
+Unstaged Broken.vbp.
+Write what the commit is about.
+Staged every change.
+Commit...
+Commit done.
+Opened PartsMain.bas
+Saved PartsMain.bas
+On the new branch next.
+Discarded the changes in PartsMain.bas.
+
+frmEditor.mnuGitPane.visible = False
+
+contains ../settings.ini [Git]

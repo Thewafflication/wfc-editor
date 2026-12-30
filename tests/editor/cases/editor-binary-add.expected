@@ -1,0 +1,10 @@
+frmRecords.lblStatus.caption = Added ICON LOGO.
+frmRecords.lvwRecords.tag = 7 entries
+frmRecords.lblStatus.caption = Write a type and a name, such as BITMAP 101.
+frmRecords.lblStatus.caption = Write a type and a name, such as BITMAP 101.
+frmRecords.lblStatus.caption = Saved @WORK@\Icon.ico.
+frmRecords.lblStatus.caption = Replaced GROUP_ICON LOGO.
+frmRecords.lblStatus.caption = PartsForm.frx: added PartsForm.MouseIcon (picture) at 0590, 1162 bytes
+frmRecords.lvwRecords.tag = 5 entries
+
+contains PartsForm.frm MouseIcon
