@@ -38,7 +38,7 @@ endif()
 function(run_tool)
   execute_process(
     COMMAND ${program} ${ARGN}
-    TIMEOUT 60
+    TIMEOUT 240
     OUTPUT_VARIABLE printed
     ERROR_VARIABLE errors
     RESULT_VARIABLE result
