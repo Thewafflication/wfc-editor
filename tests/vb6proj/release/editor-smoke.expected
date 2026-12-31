@@ -3,32 +3,37 @@ frmEditor.tvwFiles.tag = Sample (Sample.vbp) | Forms: Form1 (Form1.frm) | Module
 frmEditor.caption = Sample - WFC Editor
 frmEditor.mnuSave.enabled = False
 frmEditor.mnuRun.enabled = True
-frmEditor.lblDocument.caption = Module1.bas
-frmEditor.lblDocument.caption = Module1.bas *
+frmEditor.tag = Module1.bas
+frmEditor.tag = Module1.bas *
 frmEditor.txtSource(1).text = ' unsaved change
-frmEditor.lblDocument.caption = 
+frmEditor.tag = 
 frmEditor.paneFiles.visible = False
 frmEditor.paneFiles.visible = True
-frmEditor.lblDocument.caption = Created.frm
+frmEditor.tag = Created.frm
 frmEditor.tvwFiles.tag = Sample (Sample.vbp) | Forms: Created (Created.frm), Form1 (Form1.frm) | Modules: Module1 (Module1.bas) | Class Modules: Counter (Counter.cls) | User Controls: Gauge (Gauge.ctl) | Property Pages: GaugePage (GaugePage.pag) | Related Documents: Sample.res
-frmEditor.lblDocument.caption = Created.frm
-frmEditor.lblDocument.caption = New_DemoForm.frm
+frmEditor.tag = Created.frm
+frmEditor.tag = New_DemoForm.frm
 frmEditor.tvwFiles.tag = New_Demo (New Demo.vbp) | Forms: New_DemoForm (New_DemoForm.frm)
-frmEditor.cboParts.listcount = 18
-Timer1
-Timer
-Timer1
-Timer
-frmEditor.lstObjects.listcount = 3
-frmEditor.lstObjects.list(1) = Line1
-frmEditor.lstObjects.list(2) = Timer1
-frmEditor.lblDocument.caption = New_DemoForm.frm
-Timer1
-Timer
-Timer1
-Timer
-frmEditor.lblDocument.caption = New_DemoForm.frm
-frmEditor.lstObjects.listcount = 3
+Label1 | VB.L
+Label1 | VB.L
+Label1 | VB.L
+CommandButton
+VB.CommandBut
+Label1 | VB.L
+CommandButton
+VB.CommandBut
+frmEditor.cboObjects.listcount = 3
+frmEditor.cboObjects.list(1) = Label1 Label
+frmEditor.cboObjects.list(2) = CommandButton1 CommandButton
+frmEditor.tag = New_DemoForm.frm
+Label1 | VB.L
+CommandButton
+VB.CommandBut
+Label1 | VB.L
+CommandButton
+VB.CommandBut
+frmEditor.tag = New_DemoForm.frm
+frmEditor.cboObjects.listcount = 3
 frmEditor.tvwFiles.tag = New_Demo (New Demo.vbp) | Forms: Created (Created.frm), New_DemoForm (New_DemoForm.frm)
 frmOptions.cmdOK.enabled = True
 Button1
@@ -46,24 +51,22 @@ Unsupported Vendor.Unknown
 ProgressBar1
 MSComctlLib.ProgressBar
 Button1
-VB.CommandB
 Shape1
 VB.Shape
 Timer1
 Timer
 Dir1
-VB.DirListBox
+VB.DirLis
 File1
-VB.FileListBo
+VB.FileLi
 Widget1
-Unsupported Vendor.Unkno
-ProgressBar1
-MSComctlLib.ProgressBar
-frmEditor.lstObjects.listcount = 10
-frmEditor.lstObjects.list(3) = Line1
-frmEditor.lstObjects.list(4) = Timer1
-frmEditor.lstObjects.list(7) = Widget1
-frmEditor.lstObjects.list(8) = Image1
+Unsupported Vendor
+ProgressBar1 | MSC
+frmEditor.cboObjects.listcount = 10
+frmEditor.cboObjects.list(3) = Line1 Line
+frmEditor.cboObjects.list(4) = Timer1 Timer
+frmEditor.cboObjects.list(7) = Widget1 Unknown
+frmEditor.cboObjects.list(8) = Image1 Image
 
 same Module1.bas
 same Form1.frx

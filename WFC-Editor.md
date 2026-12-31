@@ -45,35 +45,65 @@ Use **File → Save** or Ctrl+S to save the active file, and **Save All**
 (Ctrl+Shift+S) to save every open one. The status bar
 shows the latest editor message and whether you are in Design or Source view.
 
-For a form, **Design** shows the layout in twips. Select an object on the
-canvas or in the list, drag it to move it, or enter dimensions and a
-caption in the inspector and choose **Apply properties**. Select a control
-type and choose **Add** to insert it in the selected container. **Undo
-layout** reverses the last layout edit. **Save** writes the changed form.
+For a form, **View → Design** shows the layout and **View → Source** its code;
+the toolbar has buttons for both. Select an object on the canvas or in the list
+over the properties, and drag it to move it. **Edit → Delete Control**, or Del,
+removes it. **Edit → Undo Layout** takes back the last change, and the ones
+before it. **Save** writes the changed form.
+
+The full path of a file is the tooltip of its tab; that of the project, the
+tooltip of **Project files**.
 
 The form appears in the window it has when it runs: title bar, icon, buttons,
 border and menu bar, as its properties set them and as Windows draws them.
 Click the frame to select the form. Drag its right edge, bottom edge or corner
 to size it. Click a menu to open it; choosing an item goes to its `Click`
-procedure in the source, and writes an empty one when there is none. The two
-lists under **Apply properties** change properties at once: `BorderStyle` and
-the title bar's buttons of a form, `Checked`, `Enabled` and `Visible` of a
-menu. An MDI child shows its menus on itself here; when the program runs they
-are on the MDI form.
+procedure in the source, and writes an empty one when there is none. An MDI
+child shows its menus on itself here; when the program runs they are on the MDI
+form.
 
-The editor patches the form header and preserves event code and resource
-references. The toolbox includes the standard VB widgets, the controls of the
-libraries the project uses (see [Components](#components-and-references)), and
-the project's own UserControls. The designer uses
-Windows controls for buttons, text boxes, lists, scrollbars, and selected
-common controls. It draws shapes and lines and loads supported pictures, text,
-and list data from the companion `.frx`. Nonvisual components appear below the
-form. Unsupported controls show their name and class without loading the
-component. Preview content added by application code only appears at run time.
+The editor patches the form header and preserves event code, resource
+references and properties it does not know. The designer uses Windows controls
+for buttons, text boxes, lists, scrollbars, and selected common controls. It
+draws shapes and lines and loads supported pictures, text, and list data from
+the companion `.frx`. Nonvisual components appear below the form. Controls it
+cannot draw show their name and class without loading the component. Preview
+content added by application code only appears at run time.
 
 The source shows keywords, comments, strings and numbers in colors. **View →
 Syntax Colors** turns them off. The line where a program stands has a yellow
 background.
+
+## Properties
+
+The **Properties** panel lists every property of the selected form or control,
+with its value. Names and values in bold differ from the default. A change
+applies at once, and **Undo Layout** takes it back.
+
+- A property with fixed values, such as `BorderStyle` or `Enabled`, has a list
+  to choose from. A double click on the row takes the next value.
+- **...** opens a dialog: fonts, colors, pictures and icons, the items of a
+  list, or a text of several lines.
+- Del on a row gives it back its default.
+- Type the first letters of a name to go to its row, and press Enter to edit
+  the value. Esc gives back the value the row had.
+
+The properties of a control from an added library come from the library itself,
+if it is on the PC; otherwise the list has what the form file says. Renaming a
+control does not change the code that uses it. The property pages that some
+libraries have are not shown.
+
+## Toolbox
+
+The **Toolbox** panel, beside the files in Design view, has a button for each
+control, by library: Visual Basic's own, those of the libraries the project
+uses, and the project's UserControls. Click a button and draw the control on
+the form, or click the form for one of the usual size; one drawn in a frame or
+picture box belongs to it. Hold Ctrl to draw several. A double click on the
+button puts one in the middle. Esc goes back to the pointer.
+
+**+** at the end opens [Components](#components-and-references), which adds a
+library, such as WFC's own `gauge32.ocx`.
 
 ## Problems
 
@@ -102,8 +132,8 @@ are registered on the PC, and **Browse…** takes one from a file. **Add** write
 it to the project, and the toolbox of the designer then has its controls. The
 column **WFC runs it** says which ones work in a program that WFC compiles:
 MSCOMCTL, MSCOMCT2, COMDLG32 and MSWINSCK, which WFC brings itself, so they need
-no `.ocx` file. The others stay in the project for VB6. A library whose
-controls a form uses cannot be removed.
+no `.ocx` file. The others, WFC's `gauge32.ocx` too, can be designed with, but
+only VB6 runs them. A library whose controls a form uses cannot be removed.
 
 **Project → References…** does the same for type libraries.
 

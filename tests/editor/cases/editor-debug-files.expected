@@ -1,8 +1,8 @@
-frmEditor.lblDocument.caption = SeveralMain.bas
+frmEditor.tag = SeveralMain.bas
 frmEditor.txtSource(1).seltext = c.Add 2
-frmEditor.lblDocument.caption = Counter.cls
+frmEditor.tag = Counter.cls
 frmEditor.txtSource(2).seltext = sum = sum + n
-frmEditor.lblDocument.caption = SeveralMain.bas
+frmEditor.tag = SeveralMain.bas
 frmEditor.txtSource(1).seltext = Debug.Print c.Total
 frmEditor.txtConsole.text = WFC Editor
 Opened Several.vbp. Double-click a file to edit it.
@@ -24,4 +24,3 @@ Paused at SeveralMain.bas:7.
  2 
 [Program exited normally]
 Several.vbp ended.
-

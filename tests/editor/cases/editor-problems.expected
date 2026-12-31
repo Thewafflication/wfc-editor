@@ -1,6 +1,6 @@
 frmEditor.lvwProblems.tag = 2 problems, 2 serious
-frmEditor.lblDocument.caption = 
-frmEditor.lblDocument.caption = PartsMain.bas
+frmEditor.tag = 
+frmEditor.tag = PartsMain.bas
 frmEditor.txtSource(1).seltext = unused
 frmEditor.lvwProblems.tag = 2 problems, 2 serious
 frmEditor.lvwProblems.tag = 1 problems, 1 serious

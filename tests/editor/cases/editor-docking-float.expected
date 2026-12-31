@@ -10,6 +10,6 @@ frmEditor.paneFiles.left = 0
 frmEditor.paneFiles.visible = False
 frmEditor.paneFiles.visible = True
 frmEditor.paneFiles.left = 120
-frmEditor.paneFiles.top = 1005
+frmEditor.paneFiles.top = 495
 
 ../settings.ini lacks: files:900000

@@ -9,15 +9,15 @@ dblclick frmEditor.tvwFiles
 mousedown frmEditor.picLayout(1) 1 435 795
 mouseup frmEditor.picLayout(1) 1 435 795
 waitfor frmEditor.txtSource(1) visible True
-get frmEditor.lstObjects text
+get frmEditor.cboObjects text
 get frmEditor.txtSource(1) selstart
-get frmEditor.lblDocument caption
+get frmEditor tag
 # Help has no items: it goes to its own procedure, which is written.
-click frmEditor.cmdDesign
+click frmEditor.mnuDesign
 mousedown frmEditor.picLayout(1) 1 1590 795
 mouseup frmEditor.picLayout(1) 1 1590 795
 waitfor frmEditor.txtSource(1) visible True
-get frmEditor.lstObjects text
-get frmEditor.lblDocument caption
+get frmEditor.cboObjects text
+get frmEditor tag
 click frmEditor.mnuSave
 contains WindowForm.frm Private Sub mnuHelp_Click()

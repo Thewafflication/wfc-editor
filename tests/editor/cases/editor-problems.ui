@@ -3,11 +3,11 @@ project Parts.vbp
 # click goes to the place. Tools > Check Code turns it off.
 wait 1500
 get frmEditor.lvwProblems tag
-get frmEditor.lblDocument caption
+get frmEditor tag
 ui frmEditor.lvwProblems click p1
 dblclick frmEditor.lvwProblems
 wait 300
-get frmEditor.lblDocument caption
+get frmEditor tag
 get frmEditor.txtSource(1) seltext
 # The list follows what is typed.
 let frmEditor.txtSource(1) seltext last

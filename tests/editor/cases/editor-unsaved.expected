@@ -1,5 +1,5 @@
-frmEditor.lblDocument.caption = Fails.bas
-frmEditor.lblDocument.caption = Fails.bas
+frmEditor.tag = Fails.bas
+frmEditor.tag = Fails.bas
 frmEditor.txtConsole.text = WFC Editor
 Opened Fails.vbp. Double-click a file to edit it.
 Opened Fails.bas

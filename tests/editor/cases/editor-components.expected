@@ -1,10 +1,9 @@
-frmEditor.cboParts.listcount = 18
-frmComponents.lvwLibraries.tag = 4 libraries
+frmComponents.lvwLibraries.tag = 5 libraries
 frmComponents.cmdChange.caption = &Add
 frmComponents.lblAbout.caption = Added Object={831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0; MSCOMCTL.OCX
 frmComponents.cmdChange.caption = &Remove
-frmEditor.cboParts.listcount = 27
-frmEditor.cboParts.text = MSComctlLib.ListView
+frmEditor.picToolbox.tag = MSComctlLib.ListView
+frmEditor.cboObjects.text = ListView1 ListView
 frmComponents.lblAbout.caption = PartsForm.frm uses MSComctlLib controls; remove them first
 
 contains Parts.vbp Object={831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0

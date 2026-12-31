@@ -1,0 +1,26 @@
+[ uuid(6E1B3C10-9D44-4B0E-8A55-3F2C7D10A001), version(1.0), helpstring("Knobs (WFC Editor's tests)") ]
+library KnobsLib {
+    importlib("stdole2.tlb");
+    typedef [uuid(6E1B3C10-9D44-4B0E-8A55-3F2C7D10A002)] enum {
+        knbRound = 0, knbSquare = 1, knbStar = 5
+    } ShapeConstants;
+    [ uuid(6E1B3C10-9D44-4B0E-8A55-3F2C7D10A003), dual, oleautomation ]
+    interface IKnob : IDispatch {
+        [id(1), propget] HRESULT Shape([out, retval] ShapeConstants *value);
+        [id(1), propput] HRESULT Shape([in] ShapeConstants value);
+        [id(2), propget] HRESULT Turns([out, retval] short *value);
+        [id(2), propput] HRESULT Turns([in] short value);
+        [id(3), propget] HRESULT Locked([out, retval] VARIANT_BOOL *value);
+        [id(3), propput] HRESULT Locked([in] VARIANT_BOOL value);
+        [id(4), propget] HRESULT Ink([out, retval] OLE_COLOR *value);
+        [id(4), propput] HRESULT Ink([in] OLE_COLOR value);
+        [id(5), propget] HRESULT Label([out, retval] BSTR *value);
+        [id(5), propput] HRESULT Label([in] BSTR value);
+        [id(6), propget] HRESULT Face([out, retval] IFontDisp **value);
+        [id(6), propputref] HRESULT Face([in] IFontDisp *value);
+        [id(7), propget] HRESULT Angle([out, retval] double *value);
+        [id(8)] HRESULT Refresh();
+    };
+    [ uuid(6E1B3C10-9D44-4B0E-8A55-3F2C7D10A004), control ]
+    coclass Knob { [default] interface IKnob; };
+};

@@ -9,7 +9,7 @@ get frmEditor.picTools left
 get frmEditor.picTools top
 get frmEditor.picTools width
 get frmEditor.picTools height
-get frmEditor.lblWorkspace left
+get frmEditor.paneFiles left
 mousedown frmEditor.picTools 1 195 330
 get frmEditor.picTools tooltiptext
 mouseup frmEditor.picTools 1 9000 9000
@@ -23,7 +23,7 @@ wait 300
 get frmEditor.picTools left
 get frmEditor.picTools top
 get frmEditor.picTools height
-get frmEditor.lblWorkspace left
+get frmEditor.paneFiles left
 mousedown frmEditor.picTools 1 195 195
 get frmEditor.picTools tooltiptext
 mouseup frmEditor.picTools 1 9000 9000

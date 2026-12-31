@@ -77,6 +77,19 @@ End Type
 ' readers.
 Private buffer() As Byte
 
+' Where the segments of the type library read last start in the buffer.
+Private libraryBase As Long
+Private librarySize As Long
+Private typeTable As Long
+Private typeTotal As Long
+Private importTable As Long
+Private importFiles As Long
+Private referenceTable As Long
+Private guidSegment As Long
+Private nameSegment As Long
+Private describeTable As Long
+Private valueTable As Long
+
 ' Reads a whole file into the buffer that ByteAt, WordAt and the readers
 ' below look at; returns its length, or -1 when it cannot be read.
 Public Function ReadFileBytes(ByVal path As String) As Long
@@ -2089,6 +2102,246 @@ Public Function ReadControlClasses(ByVal path As String) As String
             If Len(ReadControlClasses) > 0 Then ReadControlClasses = ReadControlClasses & " "
             ReadControlClasses = ReadControlClasses & library.Name & "." & BytesText(at + 12, n)
         End If
+    Next i
+End Function
+
+' ---- The properties of a control, from its type library. A library is a table
+' of types (segment 0, 100 bytes each); the members of a type are records
+' elsewhere in the file, followed by their ids, names and places.
+
+Private Function OpenTypes(ByVal path As String) As Boolean
+    Dim text As String, p As Long, library As TypeLibrary
+    If Len(ReadTypeLibrary(path, library)) > 0 Or library.Format <> "MSFT" Then Exit Function
+    If Not ReadFileText(path, text) Then Exit Function
+    libraryBase = InStr(1, text, "MSFT" & Chr$(2) & Chr$(0) & Chr$(1) & Chr$(0), _
+                        vbBinaryCompare) - 1
+    text = ""
+    librarySize = ReadFileBytes(path)
+    typeTotal = DWordAt(libraryBase + 32)
+    p = libraryBase + &H54
+    If (DWordAt(libraryBase + 20) And &H100) <> 0 Then p = p + 4
+    p = p + 4 * typeTotal
+    typeTable = libraryBase + DWordAt(p)
+    importTable = libraryBase + DWordAt(p + 16)
+    importFiles = libraryBase + DWordAt(p + 2 * 16)
+    referenceTable = libraryBase + DWordAt(p + 3 * 16)
+    guidSegment = libraryBase + DWordAt(p + 5 * 16)
+    nameSegment = libraryBase + DWordAt(p + 7 * 16)
+    describeTable = libraryBase + DWordAt(p + 9 * 16)
+    valueTable = libraryBase + DWordAt(p + 11 * 16)
+    OpenTypes = typeTable + 100 * typeTotal <= librarySize
+End Function
+
+Private Function NameAt(ByVal offset As Long) As String
+    Dim at As Long, n As Long
+    at = nameSegment + offset
+    If offset < 0 Or at < 0 Or at + 12 > librarySize Then Exit Function
+    n = ByteAt(at + 8)
+    If at + 12 + n <= librarySize Then NameAt = BytesText(at + 12, n)
+End Function
+
+Private Function ClassRecord(ByVal name As String) As Long
+    Dim i As Long, at As Long
+    For i = 0 To typeTotal - 1
+        at = typeTable + 100 * i
+        If (ByteAt(at) And 15) = 5 Then
+            If LCase$(NameAt(DWordAt(at + 52))) = LCase$(name) Then ClassRecord = at: Exit Function
+        End If
+    Next i
+End Function
+
+' The class ID of `Library.Control` in the type library of a file, or "".
+Public Function ReadControlClassId(ByVal path As String, ByVal kind As String) As String
+    Dim at As Long, offset As Long
+    On Error GoTo Damaged
+    If Not OpenTypes(path) Then Exit Function
+    at = ClassRecord(Mid$(kind, InStr(kind, ".") + 1))
+    If at = 0 Then Exit Function
+    offset = DWordAt(at + 44)
+    If offset >= 0 Then ReadControlClassId = UCase$(GuidAt(guidSegment + offset))
+Damaged:
+End Function
+
+' The properties of `Library.Control` that can be set at design time, a line
+' (ended by vbLf) for each: its name, its kind (s text, n number, b Boolean,
+' c color, f font, p picture, e one of some values) and the values as
+' `0|Name;1|Name`, with tabs between them. "" when the file has none.
+Public Function ReadControlProperties(ByVal path As String, ByVal kind As String) As String
+    Dim at As Long, i As Long, face As Long, n As Long, p As Long, flags As Long
+    On Error GoTo Damaged
+    If Not OpenTypes(path) Then Exit Function
+    at = ClassRecord(Mid$(kind, InStr(kind, ".") + 1))
+    If at = 0 Then Exit Function
+    ' What the class implements: the default one that is not for events.
+    n = WordAt(at + 76)
+    p = referenceTable + DWordAt(at + 84)
+    For i = 1 To n
+        If p < 0 Or p + 16 > librarySize Then Exit Function
+        flags = DWordAt(p + 4)
+        If (flags And 2) = 0 And (face = 0 Or (flags And 1) <> 0) Then
+            If (DWordAt(p) And 3) = 0 Then face = typeTable + DWordAt(p)
+        End If
+        If DWordAt(p + 12) < 0 Then Exit For
+        p = referenceTable + DWordAt(p + 12)
+    Next i
+    If face = 0 Or face + 100 > librarySize Then Exit Function
+    ReadControlProperties = MemberLines(face)
+    Exit Function
+Damaged:
+    ReadControlProperties = ""
+End Function
+
+Private Function MemberLines(ByVal face As Long) As String
+    Dim functions As Long, members As Long, start As Long, tables As Long, i As Long
+    Dim at As Long, code As Long, flags As Long, name As String, kind As String
+    Dim values As String, settable As String, arguments As Long, size As Long, pass As Long
+    functions = WordAt(face + 24)
+    members = functions + WordAt(face + 26)
+    start = libraryBase + DWordAt(face + 4)
+    If members = 0 Or start + 4 > librarySize Then Exit Function
+    tables = start + 4 + DWordAt(start)
+    If tables + 12 * members > librarySize Then Exit Function
+    ' First which ones can be set, then those by what reading them gives.
+    settable = vbLf
+    For pass = 1 To 2
+        For i = 0 To members - 1
+            name = NameAt(DWordAt(tables + 4 * (members + i)))
+            at = start + 4 + DWordAt(tables + 4 * (2 * members + i))
+            If at + 20 > librarySize Then Exit Function
+            flags = DWordAt(at + 8)
+            code = 0
+            If i >= functions Then
+                If (flags And 1) = 0 And pass = 2 Then code = DWordAt(at + 4)
+            Else
+                size = DWordAt(at) And &HFFFF&
+                arguments = WordAt(at + 20)
+                Select Case (DWordAt(at + 16) \ 8) And 15
+                Case 4, 8
+                    If pass = 1 And arguments = 1 Then settable = settable & LCase$(name) & vbLf
+                Case 2
+                    If pass = 2 And InStr(settable, vbLf & LCase$(name) & vbLf) > 0 Then
+                        If arguments = 0 Then
+                            code = DWordAt(at + 4)
+                        ElseIf arguments = 1 Then
+                            ' An interface for programs too: its last argument
+                            ' points at the answer.
+                            code = DWordAt(at + size - 12)
+                            If code >= 0 Then code = PointedAt(code)
+                        End If
+                    End If
+                End Select
+            End If
+            If code <> 0 And (flags And &H441) = 0 Then
+                values = ""
+                kind = KindOfType(code, values, 0)
+                If Len(kind) > 0 Then
+                    MemberLines = MemberLines & name & vbTab & kind & vbTab & values & vbLf
+                End If
+            End If
+        Next i
+    Next pass
+End Function
+
+' A type is a number below zero (its low 12 bits say which simple one) or the
+' place of its description: 26 a pointer, 29 one of the library's types.
+Private Function PointedAt(ByVal code As Long) As Long
+    Dim at As Long
+    PointedAt = code
+    at = describeTable + code
+    If at + 8 > librarySize Then Exit Function
+    If (WordAt(at) And &HFFF) <> 26 Then Exit Function
+    If (WordAt(at + 6) And &H8000&) <> 0 Then
+        PointedAt = &H80000000 Or WordAt(at + 4)
+    Else
+        PointedAt = DWordAt(at + 4)
+    End If
+End Function
+
+Private Function KindOfType(ByVal code As Long, values As String, ByVal depth As Long) As String
+    Dim at As Long, target As Long
+    If depth > 8 Then Exit Function
+    If code < 0 Then
+        Select Case code And &HFFF
+        Case 2, 3, 4, 5, 6, 16, 17, 18, 19, 22, 23: KindOfType = "n"
+        Case 7, 8, 12: KindOfType = "s"
+        Case 11: KindOfType = "b"
+        End Select
+        Exit Function
+    End If
+    at = describeTable + code
+    If at + 8 > librarySize Then Exit Function
+    Select Case WordAt(at) And &HFFF
+    Case 26
+        If PointedAt(code) <> code Then
+            KindOfType = KindOfType(PointedAt(code), values, depth + 1)
+        End If
+    Case 29
+        target = DWordAt(at + 4)
+        If (target And 3) = 1 Then
+            KindOfType = ImportedKind(target And Not 3)
+        ElseIf (target And 3) = 0 Then
+            at = typeTable + target
+            If target < 0 Or at + 100 > librarySize Then Exit Function
+            Select Case ByteAt(at) And 15
+            Case 0
+                KindOfType = "e"
+                values = EnumValues(at)
+            Case 6: KindOfType = KindOfType(DWordAt(at + 84), values, depth + 1)
+            End Select
+        End If
+    End Select
+End Function
+
+' The types of the OLE library that properties have.
+Private Function ImportedKind(ByVal offset As Long) As String
+    Dim at As Long, name As Long
+    at = importTable + offset
+    If at + 12 > librarySize Then Exit Function
+    If (DWordAt(at) And &H10000) = 0 Then
+        ' The number of a type in the other library. Only the OLE library is
+        ' of use here: its fonts are 30 to 33, its pictures 34 to 37.
+        name = importFiles + DWordAt(at + 4)
+        If name + 14 + 7 > librarySize Then Exit Function
+        If LCase$(BytesText(name + 14, 7)) <> "stdole2" Then Exit Function
+        Select Case DWordAt(at + 8)
+        Case 30 To 33: ImportedKind = "f"
+        Case 34 To 37: ImportedKind = "p"
+        End Select
+        Exit Function
+    End If
+    Select Case UCase$(GuidAt(guidSegment + DWordAt(at + 8)))
+    Case "{66504301-BE0F-101A-8BBB-00AA00300CAB}": ImportedKind = "c"
+    Case "{BEF6E003-A874-101A-8BBA-00AA00300CAB}", "{BEF6E002-A874-101A-8BBA-00AA00300CAB}", _
+         "{0BE35203-8F91-11CE-9DE3-00AA004BB851}"
+        ImportedKind = "f"
+    Case "{7BF80981-BF32-101A-8BBB-00AA00300CAB}", "{7BF80980-BF32-101A-8BBB-00AA00300CAB}", _
+         "{0BE35204-8F91-11CE-9DE3-00AA004BB851}"
+        ImportedKind = "p"
+    End Select
+End Function
+
+Private Function EnumValues(ByVal record As Long) As String
+    Dim members As Long, start As Long, tables As Long, i As Long, at As Long
+    Dim value As Long
+    members = WordAt(record + 26)
+    start = libraryBase + DWordAt(record + 4)
+    If WordAt(record + 24) <> 0 Or members = 0 Or start + 4 > librarySize Then Exit Function
+    tables = start + 4 + DWordAt(start)
+    If tables + 12 * members > librarySize Then Exit Function
+    For i = 0 To members - 1
+        at = start + 4 + DWordAt(tables + 4 * (2 * members + i))
+        If at + 20 > librarySize Then Exit Function
+        value = DWordAt(at + 16)
+        If value < 0 Then
+            ' A small number is in its place: 26 bits below its type.
+            value = value And &H3FFFFFF
+            If (value And &H2000000) <> 0 Then value = value Or &HFC000000
+        Else
+            value = DWordAt(valueTable + value + 2)
+        End If
+        If i > 0 Then EnumValues = EnumValues & ";"
+        EnumValues = EnumValues & CStr(value) & "|" & _
+            NameAt(DWordAt(tables + 4 * (members + i)))
     Next i
 End Function
 

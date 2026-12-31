@@ -4,23 +4,23 @@ project Several.vbp
 wait 200
 get frmEditor.tvwFiles tag
 get frmEditor caption
-get frmEditor.lblDocument caption
+get frmEditor tag
 get frmEditor.cmdUnlink enabled
 get frmEditor.mnuSave enabled
 ui frmEditor.tvwFiles click kModules
 dblclick frmEditor.tvwFiles
-get frmEditor.lblDocument caption
+get frmEditor tag
 ui frmEditor.tvwFiles click f2
 get frmEditor.cmdUnlink enabled
 type frmEditor.tvwFiles @ENTER@
 wait 100
-get frmEditor.lblDocument caption
+get frmEditor tag
 get frmEditor.txtSource(1) visible
 # A form opens in Design view; View Code and View Object of the context menu.
 ui frmEditor.tvwFiles click f1
 dblclick frmEditor.tvwFiles
 wait 100
-get frmEditor.lblDocument caption
+get frmEditor tag
 get frmEditor.picLayout(2) visible
 click frmEditor.mnuTreeCode
 get frmEditor.picLayout(2) visible
@@ -30,7 +30,7 @@ get frmEditor.picLayout(2) visible
 # Opening it again shows the same tab.
 ui frmEditor.tvwFiles click f2
 click frmEditor.mnuTreeOpen
-get frmEditor.lblDocument caption
+get frmEditor tag
 get frmEditor.mnuDocument ubound
 # Removing a file changes the project file and the tree.
 ui frmEditor.tvwFiles click f3

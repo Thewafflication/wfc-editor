@@ -2,9 +2,10 @@ project Window.vbp
 # The panels take the sizes and places the mouse gives them, and have them
 # again after a restart. A panel's `Tag` says where letting it go would put it.
 wait 200
+let frmEditor width 15000
 ui frmEditor.tvwFiles click f1
 dblclick frmEditor.tvwFiles
-click frmEditor.cmdDesign
+click frmEditor.mnuDesign
 wait 200
 get frmEditor.paneFiles width
 get frmEditor.paneDocument1 left
@@ -32,24 +33,24 @@ get frmEditor.paneFiles width
 # Properties to the left side, below the files; Esc cancels the first try.
 mousedown frmEditor.gripInspector 1 300 105
 mousemove frmEditor.gripInspector 1 600 105
-mousemove frmEditor.gripInspector 1 -9600 6300
+mousemove frmEditor.gripInspector 1 -11200 6300
 get frmEditor.gripInspector tag
 type frmEditor.gripInspector @ESC@
-mouseup frmEditor.gripInspector 1 -9600 6300
+mouseup frmEditor.gripInspector 1 -11200 6300
 get frmEditor.paneInspector left
 mousedown frmEditor.gripInspector 1 300 105
 mousemove frmEditor.gripInspector 1 600 105
-mousemove frmEditor.gripInspector 1 -9600 6300
-mouseup frmEditor.gripInspector 1 -9600 6300
+mousemove frmEditor.gripInspector 1 -11200 6300
+mouseup frmEditor.gripInspector 1 -11200 6300
 get frmEditor.paneInspector left
 get frmEditor.paneInspector width
-get frmEditor.vsbInspector visible
+get frmEditor.vsbProperties visible
 # The console onto the files: tabs, the console in front.
 mousedown frmEditor.gripConsole 1 300 105
 mousemove frmEditor.gripConsole 1 600 105
-mousemove frmEditor.gripConsole 1 1500 -6960
+mousemove frmEditor.gripConsole 1 900 -5700
 get frmEditor.gripConsole tag
-mouseup frmEditor.gripConsole 1 1500 -6960
+mouseup frmEditor.gripConsole 1 900 -5700
 get frmEditor.paneConsole visible
 get frmEditor.paneFiles visible
 get frmEditor.paneConsole left
@@ -69,7 +70,7 @@ get frmEditor.paneFiles top
 get frmEditor.paneFiles height
 ui frmEditor.tvwFiles click f1
 dblclick frmEditor.tvwFiles
-click frmEditor.cmdDesign
+click frmEditor.mnuDesign
 wait 200
 get frmEditor.paneInspector left
 get frmEditor.paneInspector width

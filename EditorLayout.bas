@@ -62,6 +62,13 @@ Public Type EditorItem
     ScrollBars As Long
     BackColor As Long
     CustomColor As Boolean
+    ForeColor As Long
+    CustomInk As Boolean
+    FontName As String
+    FontSize As Double
+    FontWeight As Long
+    FontItalic As Boolean
+    FontUnderline As Boolean
     Multiline As Boolean
     Locked As Boolean
     IsDefault As Boolean
@@ -145,6 +152,15 @@ Private Function ValueEnd(ByVal rowText As String, ByVal start As Long) As Long
     ValueEnd = i
 End Function
 
+' The value of a line `Name = value  'note`.
+Public Function LineValue(ByVal rowText As String) As String
+    Dim equalAt As Long
+    equalAt = InStr(rowText, "=")
+    If equalAt = 0 Then Exit Function
+    LineValue = Trim$(Mid$(rowText, equalAt + 1, _
+                           ValueEnd(rowText, equalAt + 1) - equalAt - 1))
+End Function
+
 Private Function IsTrue(ByVal value As String) As Boolean
     IsTrue = Val(value) <> 0 Or LCase$(value) = "true"
 End Function
@@ -200,6 +216,9 @@ Private Sub ReadProperty(ByVal id As Long, ByVal rowText As String)
     Case "backcolor"
         Items(id).BackColor = CLng(Val(value))
         Items(id).CustomColor = True
+    Case "forecolor"
+        Items(id).ForeColor = CLng(Val(value))
+        Items(id).CustomInk = True
     Case "list": Items(id).ListReference = value
     End Select
     If key = LCase$(Items(id).LabelKey) Then
@@ -212,9 +231,23 @@ Private Sub ReadProperty(ByVal id As Long, ByVal rowText As String)
     End If
 End Sub
 
+' A line of the item's font.
+Private Sub ReadFontLine(ByVal id As Long, ByVal rowText As String)
+    Dim value As String
+    value = LineValue(rowText)
+    Select Case LCase$(Trim$(Left$(rowText, InStr(rowText & "=", "=") - 1)))
+    Case "name": Items(id).FontName = Unquote(value)
+    Case "size": Items(id).FontSize = Val(value)
+    Case "weight": Items(id).FontWeight = CLng(Val(value))
+    Case "italic": Items(id).FontItalic = IsTrue(value)
+    Case "underline": Items(id).FontUnderline = IsTrue(value)
+    End Select
+End Sub
+
 Public Function ReadLayout(ByVal text As String) As Boolean
     Dim lines() As String, rowText As String, lower As String, rest As String
     Dim at As Long, current As Long, id As Long, spaceAt As Long, depth As Long
+    Dim inFont As Boolean
     On Error GoTo Invalid
     lines = Split(text, vbLf)
     ItemCount = 0
@@ -225,9 +258,12 @@ Public Function ReadLayout(ByVal text As String) As Boolean
         lower = LCase$(rowText)
         If Left$(lower, 14) = "beginproperty " Then
             depth = depth + 1
+            inFont = depth = 1 And Left$(lower & " ", 19) = "beginproperty font "
         ElseIf lower = "endproperty" Then
             If depth = 0 Then GoTo Invalid
             depth = depth - 1
+        ElseIf depth = 1 Then
+            If inFont And current >= 0 Then ReadFontLine current, rowText
         ElseIf depth = 0 Then
             If Left$(lower, 6) = "begin " Then
                 rest = Trim$(Mid$(rowText, 7))
@@ -313,7 +349,55 @@ End Function
 
 Private Function PropertyLine(ByVal indent As String, ByVal key As String, _
                               ByVal value As String) As String
-    PropertyLine = indent & key & Space$(16 - Len(key)) & "=   " & value
+    If Len(key) < 16 Then key = key & Space$(16 - Len(key)) Else key = key & " "
+    PropertyLine = indent & key & "=   " & value
+End Function
+
+' The line of a property in the item's own block, above any nested controls;
+' for a group (a font) its BeginProperty line, with its end in `last`. -1 when
+' the item has none.
+Private Function OwnLine(lines() As String, ByVal id As Long, ByVal key As String, _
+                         last As Long) As Long
+    Dim at As Long, depth As Long, children As Long, lower As String, equalAt As Long
+    Dim found As Boolean
+    OwnLine = -1
+    For at = Items(id).First + 1 To Items(id).Last - 1
+        lower = LCase$(LineText(lines(at)))
+        If Left$(lower, 14) = "beginproperty " Then
+            If depth = 0 And children = 0 Then
+                found = Split(Trim$(Mid$(lower, 15)) & " ", " ")(0) = LCase$(key)
+                If found Then OwnLine = at
+            End If
+            depth = depth + 1
+        ElseIf lower = "endproperty" Then
+            depth = depth - 1
+            If depth = 0 And found Then last = at: Exit Function
+        ElseIf depth = 0 Then
+            If Left$(lower, 6) = "begin " Then
+                children = children + 1
+            ElseIf lower = "end" Then
+                children = children - 1
+            ElseIf children = 0 Then
+                equalAt = InStr(lines(at), "=")
+                If equalAt > 0 Then
+                    If LCase$(LineText(Left$(lines(at), equalAt - 1))) = LCase$(key) Then
+                        OwnLine = at
+                        last = at
+                        Exit Function
+                    End If
+                End If
+            End If
+        End If
+    Next at
+End Function
+
+' The value a property has in the file, or "".
+Public Function LayoutValue(ByVal text As String, ByVal id As Long, _
+                            ByVal key As String) As String
+    Dim lines() As String, at As Long, last As Long
+    lines = Split(text, vbLf)
+    at = OwnLine(lines, id, key, last)
+    If at >= 0 And last = at Then LayoutValue = LineValue(lines(at))
 End Function
 
 ' Change only the selected block's own property, above any nested controls.
@@ -321,54 +405,77 @@ End Function
 Public Function SetLayoutValue(ByVal text As String, ByVal id As Long, _
                                ByVal key As String, ByVal value As String, _
                                Optional ByVal note As String = "") As String
-    Dim lines() As String, at As Long, first As Long, start As Long, depth As Long
-    Dim children As Long
-    Dim rowText As String, lower As String, equalAt As Long, ending As String
-    Dim indent As String, ch As String
+    Dim lines() As String, at As Long, first As Long, start As Long, last As Long
+    Dim rowText As String, ending As String, indent As String, ch As String
     lines = Split(text, vbLf)
     first = Items(id).First
-    For at = first + 1 To Items(id).Last - 1
+    at = OwnLine(lines, id, key, last)
+    If at >= 0 And last = at Then
         rowText = lines(at)
-        lower = LCase$(LineText(rowText))
-        If Left$(lower, 14) = "beginproperty " Then
-            depth = depth + 1
-        ElseIf lower = "endproperty" Then
-            depth = depth - 1
-        ElseIf depth = 0 Then
-            equalAt = 0
-            If Left$(lower, 6) = "begin " Then
-                children = children + 1
-            ElseIf lower = "end" Then
-                children = children - 1
-            ElseIf children = 0 Then
-                equalAt = InStr(rowText, "=")
-            End If
-            If equalAt > 0 Then
-                If LCase$(LineText(Left$(rowText, equalAt - 1))) = LCase$(key) Then
-                    start = equalAt + 1
-                    Do While start <= Len(rowText)
-                        ch = Mid$(rowText, start, 1)
-                        If ch <> " " And ch <> vbTab Then Exit Do
-                        start = start + 1
-                    Loop
-                    ch = Mid$(rowText, ValueEnd(rowText, start))
-                    If Len(note) > 0 Then
-                        ch = "  '" & note
-                        If Right$(rowText, 1) = vbCr Then ch = ch & vbCr
-                    End If
-                    lines(at) = Left$(rowText, start - 1) & value & ch
-                    SetLayoutValue = Join(lines, vbLf)
-                    Exit Function
-                End If
-            End If
+        start = InStr(rowText, "=") + 1
+        Do While start <= Len(rowText)
+            ch = Mid$(rowText, start, 1)
+            If ch <> " " And ch <> vbTab Then Exit Do
+            start = start + 1
+        Loop
+        ch = Mid$(rowText, ValueEnd(rowText, start))
+        If Len(note) > 0 Then
+            ch = "  '" & note
+            If Right$(rowText, 1) = vbCr Then ch = ch & vbCr
         End If
-    Next at
+        lines(at) = Left$(rowText, start - 1) & value & ch
+        SetLayoutValue = Join(lines, vbLf)
+        Exit Function
+    End If
     ending = LineEnding(text)
     indent = IndentOf(lines(first)) & "   "
     If Len(note) > 0 Then value = value & "  '" & note
     lines(first) = lines(first) & vbLf & PropertyLine(indent, key, value)
     If ending = vbCrLf Then lines(first) = lines(first) & vbCr
     SetLayoutValue = Join(lines, vbLf)
+End Function
+
+Private Function WithoutLines(ByVal text As String, ByVal first As Long, _
+                              ByVal last As Long) As String
+    Dim lines() As String, i As Long
+    lines = Split(text, vbLf)
+    For i = last + 1 To UBound(lines)
+        lines(first + i - last - 1) = lines(i)
+    Next i
+    ReDim Preserve lines(0 To UBound(lines) - (last - first + 1))
+    WithoutLines = Join(lines, vbLf)
+    Call ReadLayout(WithoutLines)
+End Function
+
+' Without a property's line or group, which gives it its default.
+Public Function WithoutLayoutValue(ByVal text As String, ByVal id As Long, _
+                                   ByVal key As String) As String
+    Dim lines() As String, at As Long, last As Long
+    WithoutLayoutValue = text
+    lines = Split(text, vbLf)
+    at = OwnLine(lines, id, key, last)
+    If at >= 0 Then WithoutLayoutValue = WithoutLines(text, at, last)
+End Function
+
+' With a group of lines (BeginProperty `head` ... EndProperty) for a property.
+Public Function WithLayoutGroup(ByVal text As String, ByVal id As Long, _
+    ByVal key As String, ByVal head As String, ByVal group As String) As String
+    Dim lines() As String, first As Long, ending As String, indent As String
+    text = WithoutLayoutValue(text, id, key)
+    lines = Split(text, vbLf)
+    first = Items(id).First
+    ending = LineEnding(text)
+    indent = IndentOf(lines(first)) & "   "
+    lines(first) = lines(first) & vbLf & indent & "BeginProperty " & head & ending & _
+        indent & "   " & Replace(group, vbLf, ending & indent & "   ") & ending & _
+        indent & "EndProperty" & IIf(ending = vbCrLf, vbCr, "")
+    WithLayoutGroup = Join(lines, vbLf)
+    Call ReadLayout(WithLayoutGroup)
+End Function
+
+' Without an item and what is in it.
+Public Function WithoutLayoutItem(ByVal text As String, ByVal id As Long) As String
+    WithoutLayoutItem = WithoutLines(text, Items(id).First, Items(id).Last)
 End Function
 
 Public Function ResizeForm(ByVal text As String, ByVal width As String, _
@@ -396,11 +503,14 @@ Public Function ChangeLayoutValue(ByVal text As String, ByVal id As Long, _
     Call ReadLayout(ChangeLayoutValue)
 End Function
 
-Public Function AddLayoutItem(ByVal text As String, ByVal parent As Long, _
-                              ByVal kind As String) As String
-    Dim lines() As String, indent As String, block As String, ending As String
-    Dim name As String, labelKey As String, width As Long, height As Long
-    Dim i As Long, suffix As Long, position As Long, tabOrder As Long
+' The size of a new control; 0 by 0 for one without. `labelKey` is the property
+' that gets its name. False: no control of Visual Basic or of a library.
+Public Function PartSize(ByVal kind As String, width As Long, height As Long, _
+                         Optional labelKey As String = "") As Boolean
+    width = 0
+    height = 0
+    labelKey = ""
+    PartSize = True
     Select Case kind
     Case "CommandButton": width = 1440: height = 420: labelKey = "Caption"
     Case "Label": width = 1440: height = 300: labelKey = "Caption"
@@ -414,21 +524,52 @@ Public Function AddLayoutItem(ByVal text As String, ByVal parent As Long, _
     Case "HScrollBar": width = 1800: height = 255
     Case "VScrollBar": width = 255: height = 1440
     Case "Image", "Shape": width = 1440: height = 900
-    Case "Line", "Timer"
+    Case "Line": width = 1440: height = 360
+    Case "Timer"
     Case Else
-        If InStr(kind, ".") = 0 Then Exit Function
-        ControlSize kind, width, height
+        If InStr(kind, ".") = 0 Then PartSize = False Else ControlSize kind, width, height
     End Select
-    Do While Not IsContainer(parent)
-        parent = Items(parent).Parent
-        If parent < 0 Then Exit Function
+End Function
+
+' The container for a new item that starts on an item: itself or the next one
+' around it. -1 for a menu's.
+Public Function ContainerOf(ByVal id As Long) As Long
+    Do While Not IsContainer(id)
+        id = Items(id).Parent
+        If id < 0 Then Exit Do
     Loop
+    ContainerOf = id
+End Function
+
+' The number AddLayoutItem gives a new item in a container.
+Public Function NextItemIn(ByVal parent As Long) As Long
+    Dim i As Long
+    For i = 0 To ItemCount - 1
+        If Items(i).First < Items(parent).Last Then NextItemIn = NextItemIn + 1
+    Next i
+End Function
+
+' A new control. Without a place it gets one of a row of eight in the corner of
+' the container; without a size its usual one. (The place of a line is that of
+' its start, its size the way to its end.)
+Public Function AddLayoutItem(ByVal text As String, ByVal parent As Long, _
+    ByVal kind As String, Optional ByVal x As Long = -1, Optional ByVal y As Long = -1, _
+    Optional ByVal w As Long = 0, Optional ByVal h As Long = 0) As String
+    Dim lines() As String, indent As String, block As String, ending As String
+    Dim name As String, labelKey As String, width As Long, height As Long
+    Dim i As Long, suffix As Long, position As Long, tabOrder As Long
+    If Not PartSize(kind, width, height, labelKey) Then Exit Function
+    parent = ContainerOf(parent)
+    If parent < 0 Then Exit Function
+    If width > 0 And (w <> 0 Or h <> 0) Then width = w: height = h
     tabOrder = -1
     For i = 0 To ItemCount - 1
         If Items(i).TabOrder > tabOrder Then tabOrder = Items(i).TabOrder
         If Items(i).Parent = parent Then position = position + 1
     Next i
     position = 120 * (1 + (position Mod 8))
+    If x < 0 Then x = position
+    If y < 0 Then y = position
     suffix = 1
     Do
         name = Mid$(kind, InStr(kind, ".") + 1) & CStr(suffix)
@@ -448,13 +589,13 @@ Public Function AddLayoutItem(ByVal text As String, ByVal parent As Long, _
     End If
     indent = indent & "   "
     If kind = "Line" Then
-        block = block & PropertyLine(indent, "X1", CStr(position)) & ending
-        block = block & PropertyLine(indent, "Y1", CStr(position)) & ending
-        block = block & PropertyLine(indent, "X2", CStr(position + 1440)) & ending
-        block = block & PropertyLine(indent, "Y2", CStr(position + 360)) & ending
+        block = block & PropertyLine(indent, "X1", CStr(x)) & ending
+        block = block & PropertyLine(indent, "Y1", CStr(y)) & ending
+        block = block & PropertyLine(indent, "X2", CStr(x + width)) & ending
+        block = block & PropertyLine(indent, "Y2", CStr(y + height)) & ending
     Else
-        block = block & PropertyLine(indent, "Left", CStr(position)) & ending
-        block = block & PropertyLine(indent, "Top", CStr(position)) & ending
+        block = block & PropertyLine(indent, "Left", CStr(x)) & ending
+        block = block & PropertyLine(indent, "Top", CStr(y)) & ending
         If width > 0 Then
             block = block & PropertyLine(indent, "Height", CStr(height)) & ending
             block = block & PropertyLine(indent, "Width", CStr(width)) & ending

@@ -27,6 +27,21 @@ Private Declare Function GetStockObject Lib "gdi32" (ByVal kind As Long) As Long
 Private Declare Function GetDeviceCaps Lib "gdi32" ( _
     ByVal dc As Long, ByVal capability As Long) As Long
 Private Declare Function GetSysColor Lib "user32" (ByVal index As Long) As Long
+Private Type PreviewRect
+    Left As Long
+    Top As Long
+    Right As Long
+    Bottom As Long
+End Type
+
+Private Declare Function DrawText Lib "user32" Alias "DrawTextA" ( _
+    ByVal dc As Long, ByVal text As String, ByVal length As Long, _
+    area As PreviewRect, ByVal flags As Long) As Long
+Private Declare Function SetTextColor Lib "gdi32" ( _
+    ByVal dc As Long, ByVal color As Long) As Long
+Private Declare Function SetBkMode Lib "gdi32" ( _
+    ByVal dc As Long, ByVal mode As Long) As Long
+Private Declare Function DeleteObject Lib "gdi32" (ByVal thing As Long) As Long
 Private Declare Function SelectObject Lib "gdi32" (ByVal dc As Long, ByVal item As Long) As Long
 Private Declare Function SetDCPenColor Lib "gdi32" (ByVal dc As Long, ByVal color As Long) As Long
 Private Declare Function SetDCBrushColor Lib "gdi32" (ByVal dc As Long, ByVal color As Long) As Long
@@ -142,6 +157,34 @@ Private Function PaintEmbeddedPicture(ByVal surface As Object, ByVal formPath As
 Failed:
 End Function
 
+' The inside of a label, a text box or a picture box in the form's colors: the
+' control itself asks its window for them, which is not the form's.
+Private Sub PaintColors(ByVal dc As Long, ByVal id As Long, ByVal text As String, _
+    ByVal font As Long, ByVal width As Long, ByVal height As Long, ByVal edge As Long, _
+    ByVal white As Boolean)
+    Dim area As PreviewRect, ink As Long, paper As Long, flags As Long
+    paper = GetSysColor(IIf(white, 5, 15))
+    If Items(id).CustomColor Then paper = PreviewColor(Items(id).BackColor)
+    ink = GetSysColor(8)
+    If Items(id).CustomInk Then ink = PreviewColor(Items(id).ForeColor)
+    Call SelectObject(dc, GetStockObject(8))
+    Call SelectObject(dc, GetStockObject(18))
+    Call SetDCBrushColor(dc, paper)
+    Call Rectangle(dc, edge, edge, width - edge + 1, height - edge + 1)
+    area.Left = edge + IIf(white, 1, 0)
+    area.Top = area.Left
+    area.Right = width - area.Left
+    area.Bottom = height - edge
+    If Items(id).Alignment = 1 Then flags = 2
+    If Items(id).Alignment = 2 Then flags = 1
+    If Not white Or Items(id).Multiline Then flags = flags Or &H10
+    If white Then flags = flags Or &H800
+    Call SelectObject(dc, font)
+    Call SetBkMode(dc, 1)
+    Call SetTextColor(dc, ink)
+    Call DrawText(dc, text, -1, area, flags)
+End Sub
+
 Public Function PaintNativePreview(ByVal surface As Object, ByVal formPath As String, _
     ByVal id As Long, ByVal x As Double, ByVal y As Double, ByVal width As Double, _
     ByVal height As Double, ByVal clipLeft As Double, ByVal clipTop As Double, _
@@ -150,7 +193,7 @@ Public Function PaintNativePreview(ByVal surface As Object, ByVal formPath As St
     Dim dc As Long, hwnd As Long, parent As Long, label As String, font As Long
     Dim saved As Long, twipsX As Double, twipsY As Double
     Dim originX As Long, originY As Long, sizeX As Long, sizeY As Long
-    Dim list As Boolean, listMessage As Long, align As Long, maximum As Long
+    Dim list As Boolean, listMessage As Long, align As Long, maximum As Long, own As Long
     kind = LCase$(Items(id).Kind)
     Select Case kind
     Case "vb.commandbutton"
@@ -254,7 +297,7 @@ Public Function PaintNativePreview(ByVal surface As Object, ByVal formPath As St
     If sizeX < 1 Or sizeY < 1 Then Exit Function
     label = Items(id).LabelText
     If Items(id).LabelInResource Then
-        label = PreviewResourceText(formPath, Items(id).LabelReference)
+        label = ResourceText(formPath, Items(id).LabelReference)
     End If
     If kind = "vb.shape" Then
         saved = SaveDC(dc)
@@ -271,6 +314,12 @@ Public Function PaintNativePreview(ByVal surface As Object, ByVal formPath As St
                         originX, originY, sizeX, sizeY, parent, 0, 0, 0)
     If hwnd = 0 Then Exit Function
     font = GetStockObject(17)
+    If Len(Items(id).FontName) > 0 Then
+        own = EditorFont(Items(id).FontName, _
+                         CLng(Items(id).FontSize * GetDeviceCaps(dc, 90) / 72), 0, _
+                         Items(id).FontWeight, Items(id).FontItalic, Items(id).FontUnderline)
+        If own <> 0 Then font = own
+    End If
     Call SendMessage(hwnd, &H30, font, 0)
     If LCase$(Items(id).Kind) = "vb.checkbox" Then
         Call SendMessage(hwnd, &HF1, Items(id).Checked, 0)
@@ -305,24 +354,32 @@ Public Function PaintNativePreview(ByVal surface As Object, ByVal formPath As St
         Call ShowWindow(previewHolder, 8)
         Call SendMessage(hwnd, PrintControl, dc, PrintParts)
         Call ShowWindow(previewHolder, 0)
+        If className = "EDIT" Or (className = "STATIC") Then
+            If Items(id).CustomColor Or Items(id).CustomInk Then
+                PaintColors dc, id, label, font, sizeX, sizeY, IIf(extraStyle <> 0, 2, _
+                    IIf((style And &H800000) <> 0, 1, 0)), className = "EDIT"
+            End If
+        End If
         Call RestoreDC(dc, saved)
         PaintNativePreview = True
     End If
     Call DestroyWindow(hwnd)
+    If own <> 0 Then Call DeleteObject(own)
     If kind = "vb.picturebox" And Len(Items(id).PictureReference) > 0 Then
         Call PaintEmbeddedPicture(surface, formPath, id, x + twipsX, y + twipsY, _
             width - 2 * twipsX, height - 2 * twipsY, scale)
     End If
 End Function
 
-Private Function PreviewResourceText(ByVal path As String, ByVal value As String) As String
+' A text that a form keeps in its .frx.
+Public Function ResourceText(ByVal path As String, ByVal value As String) As String
     Dim item As BinaryReference, size As Long, length As Long
     If Not ParseBinaryReference(value, item) Then Exit Function
     size = ReadFileBytes(ResolvePath(FolderOf(path), item.FileName))
     If item.Offset < 0 Or item.Offset > size - 4 Then Exit Function
     length = DWordAt(item.Offset)
     If length < 0 Or length > size - 4 - item.Offset Then Exit Function
-    PreviewResourceText = BytesText(item.Offset + 4, length)
+    ResourceText = BytesText(item.Offset + 4, length)
 End Function
 
 Private Sub FillListPreview(ByVal hwnd As Long, ByVal message As Long, _

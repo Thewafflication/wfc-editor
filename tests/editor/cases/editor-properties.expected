@@ -1,0 +1,34 @@
+frmEditor.paneInspector.visible = False
+frmEditor.cboObjects.list(1) = Picture1 PictureBox
+frmEditor.picProperties.tag = *Caption=Parts [text]
+frmEditor.picProperties.tag = BorderStyle=2 - Sizable [list]
+frmEditor.cboProperty.visible = True
+frmEditor.picProperties.tag = *BorderStyle=1 - Fixed Single [list]
+frmEditor.picLayout(1).tag = 312 x 213, title
+frmEditor.picProperties.tag = *Caption=Parts "and" more [text]
+frmEditor.picProperties.tag = *Font=Arial [more]
+frmEditor.picProperties.tag = Font=MS Sans Serif [more]
+frmEditor.picProperties.tag = *Caption=Parts [text]
+frmEditor.picProperties.tag = BorderStyle=2 - Sizable [list]
+frmEditor.mnuUndo.enabled = False
+frmEditor.txtProperty.text = &H8000000F&
+frmEditor.picProperties.tag = BackColor=&H8000000F& [textmore]
+frmEditor.picProperties.tag = *BackColor=&H80000005& [textmore]
+frmEditor.picProperties.tag = *Picture=(Bitmap) [more]
+frmEditor.picProperties.tag = *Picture=(Icon) [more]
+frmValue.txtValue.text = Alpha
+Beta
+Gamma
+Delta
+Epsilon
+
+frmValue.txtValue.text = plum
+
+frmEditor.txtProperty.text = List1
+frmEditor.cboObjects.text = lstFruit ListBox
+
+contains PartsForm.frm    BackColor       =   &H80000005&
+contains PartsForm.frm    Caption         =   "Parts"
+contains PartsForm.frm    Icon            =   "PartsForm.frx":0000
+contains PartsForm.frm Begin VB.ListBox lstFruit
+contains PartsForm.frm    ScaleHeight     =   435

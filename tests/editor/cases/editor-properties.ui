@@ -1,0 +1,80 @@
+project Parts.vbp
+setting [Test]
+setting Registry=0
+setting Pick=@WORK@\Icon.ico
+setting Font=Arial,12,1,0
+# The Properties panel has every property of what is selected. The Tag of the
+# list is its selected row: a * for a bold one, which differs from the default,
+# the value, and the kind of its editor.
+wait 200
+get frmEditor.paneInspector visible
+ui frmEditor.tvwFiles click f1
+dblclick frmEditor.tvwFiles
+get frmEditor.cboObjects list(1)
+type frmEditor.picProperties caption
+get frmEditor.picProperties tag
+type frmEditor.picProperties borderstyle
+get frmEditor.picProperties tag
+# A list for a property with fixed values.
+get frmEditor.cboProperty visible
+select frmEditor.cboProperty 1
+get frmEditor.picProperties tag
+get frmEditor.picLayout(1) tag
+# Three changes, taken back one by one.
+type frmEditor.picProperties caption
+let frmEditor.txtProperty text 
+type frmEditor.txtProperty Parts "and" more@ENTER@
+get frmEditor.picProperties tag
+type frmEditor.picProperties font
+click frmEditor.cmdProperty
+get frmEditor.picProperties tag
+click frmEditor.mnuUndo
+get frmEditor.picProperties tag
+click frmEditor.mnuUndo
+type frmEditor.picProperties caption
+get frmEditor.picProperties tag
+click frmEditor.mnuUndo
+type frmEditor.picProperties borderstyle
+get frmEditor.picProperties tag
+get frmEditor.mnuUndo enabled
+# A color, typed and from the dialog. A wrong one says why and changes nothing.
+type frmEditor.picProperties backcolor
+let frmEditor.txtProperty text 
+type frmEditor.txtProperty blue@ENTER@
+get frmEditor.txtProperty text
+type frmEditor.picProperties caption
+type frmEditor.picProperties backcolor
+get frmEditor.picProperties tag
+click frmEditor.cmdProperty
+select frmWfcColors.lstSystem 5
+click frmWfcColors.cmdOK
+get frmEditor.picProperties tag
+# A picture and a list go into the .frx, and the rest of it stays.
+select frmEditor.cboObjects 1
+type frmEditor.picProperties picture
+get frmEditor.picProperties tag
+click frmEditor.cmdProperty
+get frmEditor.picProperties tag
+select frmEditor.cboObjects 2
+type frmEditor.picProperties list
+click frmEditor.cmdProperty
+get frmValue.txtValue text
+let frmValue.txtValue text plum
+click frmValue.cmdOK
+click frmEditor.cmdProperty
+get frmValue.txtValue text
+click frmValue.cmdCancel
+# A new name.
+type frmEditor.picProperties name
+let frmEditor.txtProperty text 
+type frmEditor.txtProperty Picture1@ENTER@
+get frmEditor.txtProperty text
+let frmEditor.txtProperty text 
+type frmEditor.txtProperty lstFruit@ENTER@
+get frmEditor.cboObjects text
+click frmEditor.mnuSave
+contains PartsForm.frm    BackColor       =   &H80000005&
+contains PartsForm.frm    Caption         =   "Parts"
+contains PartsForm.frm    Icon            =   "PartsForm.frx":0000
+contains PartsForm.frm Begin VB.ListBox lstFruit
+contains PartsForm.frm    ScaleHeight     =   435

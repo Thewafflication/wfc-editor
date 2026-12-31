@@ -2,9 +2,8 @@ project Parts.vbp
 setting [Test]
 setting Registry=0
 # Project > Components adds a library of controls to the project, which the
-# designer's list then has; a form that uses one names its library.
+# toolbox then has; a form that uses one names its library.
 wait 200
-get frmEditor.cboParts listcount
 click frmEditor.mnuComponents
 get frmComponents.lvwLibraries tag
 ui frmComponents.lvwLibraries click c1
@@ -13,13 +12,13 @@ click frmComponents.cmdChange
 get frmComponents.lblAbout caption
 get frmComponents.cmdChange caption
 click frmComponents.cmdClose
-get frmEditor.cboParts listcount
 ui frmEditor.tvwFiles click f1
 dblclick frmEditor.tvwFiles
 wait 200
-select frmEditor.cboParts 20
-get frmEditor.cboParts text
-click frmEditor.cmdAdd
+mousedown frmEditor.picToolbox 1 1000 3375
+get frmEditor.picToolbox tag
+dblclick frmEditor.picToolbox
+get frmEditor.cboObjects text
 wait 200
 click frmEditor.mnuSave
 # A library in use stays.

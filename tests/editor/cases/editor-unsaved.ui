@@ -7,12 +7,12 @@ wait 200
 let frmEditor.tmrBuild interval 1500
 ui frmEditor.tvwFiles click f1
 dblclick frmEditor.tvwFiles
-get frmEditor.lblDocument caption
+get frmEditor tag
 let frmEditor.txtSource(1) text Sub Main(): Debug.Print "fixed": End Sub
-waitfor frmEditor.lblDocument caption Fails.bas *
+waitfor frmEditor tag Fails.bas *
 click frmEditor.mnuRun
 waitfor frmEditor.mnuRun enabled False
 waitfor frmEditor.mnuRun enabled True
-get frmEditor.lblDocument caption
+get frmEditor tag
 get frmEditor.txtConsole text
 contains Fails.bas Debug.Print "fixed"

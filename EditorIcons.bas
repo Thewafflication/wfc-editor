@@ -107,7 +107,7 @@ Private Function GlyphFont(ByVal hdc As Long) As String
     GlyphFont = glyphFace
 End Function
 
-Private Function DrawGlyph(ByVal hdc As Long, ByVal code As Integer, ByVal x As Long, _
+Public Function DrawGlyph(ByVal hdc As Long, ByVal code As Integer, ByVal x As Long, _
     ByVal y As Long, ByVal size As Long, ByVal color As Long) As Boolean
     Dim face As String, font As Long, before As Long, area As IconRect
     face = GlyphFont(hdc)
@@ -132,7 +132,28 @@ Public Sub DrawCommandIcon(ByVal surface As Object, ByVal name As String, _
     If hdc = 0 Then Exit Sub
     unit = size \ 16
     If unit < 1 Then unit = 1
+    If Left$(name, 5) = "tool:" Then
+        DrawToolIcon surface, Mid$(name, 6), x, y, size, enabled
+        Exit Sub
+    End If
     Select Case name
+    Case "design"
+        color = IIf(enabled, &H905020, &HA0A0A0)
+        If DrawGlyph(hdc, &HEB3C, x, y, size, color) Then Exit Sub
+        surface.Line (x + 2 * unit, y + 3 * unit)-(x + 13 * unit, y + 12 * unit), color, B
+        surface.Line (x + 2 * unit, y + 5 * unit)-(x + 13 * unit, y + 5 * unit), color
+    Case "source"
+        color = IIf(enabled, &H905020, &HA0A0A0)
+        If DrawGlyph(hdc, &HE943, x, y, size, color) Then Exit Sub
+        surface.Line (x + 3 * unit, y + 4 * unit)-(x + 12 * unit, y + 4 * unit), color
+        surface.Line (x + 5 * unit, y + 7 * unit)-(x + 12 * unit, y + 7 * unit), color
+        surface.Line (x + 3 * unit, y + 10 * unit)-(x + 12 * unit, y + 10 * unit), color
+    Case "undo"
+        color = IIf(enabled, &H905020, &HA0A0A0)
+        If DrawGlyph(hdc, &HE7A7, x, y, size, color) Then Exit Sub
+        surface.Line (x + 3 * unit, y + 6 * unit)-(x + 12 * unit, y + 6 * unit), color
+        surface.Line (x + 3 * unit, y + 6 * unit)-(x + 7 * unit, y + 2 * unit), color
+        surface.Line (x + 3 * unit, y + 6 * unit)-(x + 7 * unit, y + 10 * unit), color
     Case "open", "folder", "project", "form", "file", "missing"
         ' The shell's icons: an open and a closed folder, a program, a window,
         ' a document, and a document it does not know.

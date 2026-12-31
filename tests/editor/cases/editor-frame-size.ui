@@ -8,21 +8,26 @@ dblclick frmEditor.tvwFiles
 mousedown frmEditor.picLayout(1) 1 4725 1500
 mousemove frmEditor.picLayout(1) 1 5000 1500
 mouseup frmEditor.picLayout(1) 1 5328 1500
-get frmEditor.txtW text
-get frmEditor.txtH text
+type frmEditor.picProperties clientwidth
+get frmEditor.picProperties tag
+type frmEditor.picProperties clientheight
+get frmEditor.picProperties tag
 get frmEditor.picLayout(1) tag
 # Undo layout gives the size back. The corner takes both edges.
-click frmEditor.cmdUndo
-get frmEditor.txtW text
+click frmEditor.mnuUndo
+type frmEditor.picProperties clientwidth
+get frmEditor.picProperties tag
 mousedown frmEditor.picLayout(1) 1 4725 3375
 mouseup frmEditor.picLayout(1) 1 4875 3525
 get frmEditor.picLayout(1) tag
-click frmEditor.cmdUndo
+click frmEditor.mnuUndo
 mousedown frmEditor.picLayout(1) 1 210 1500
 mouseup frmEditor.picLayout(1) 1 900 1500
-get frmEditor.txtW text
-set frmEditor.txtH 3000
-click frmEditor.cmdApply
+type frmEditor.picProperties clientwidth
+get frmEditor.picProperties tag
+type frmEditor.picProperties clientheight
+let frmEditor.txtProperty text 
+type frmEditor.txtProperty 3000@ENTER@
 get frmEditor.picLayout(1) tag
 click frmEditor.mnuSave
 contains WindowForm.frm    ClientWidth     =   4500

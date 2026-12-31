@@ -62,14 +62,6 @@ Begin VB.Form frmEditor
       TabStop         =   0
       Visible         =   0
    End
-   Begin VB.Label lblWorkspace
-      Left            =   120
-      Top             =   185
-      Width           =   900
-      Height          =   255
-      TabIndex        =   0
-      Caption         =   "File"
-   End
    Begin VB.PictureBox picTools
       Left            =   0
       Top             =   0
@@ -145,157 +137,94 @@ Begin VB.Form frmEditor
          AutoRedraw      =   -1
          TabStop         =   0
       End
-      Begin VB.PictureBox bodyInspector
+      Begin VB.ComboBox cboObjects
          Left            =   0
-         Top             =   0
+         Top             =   345
          Width           =   2520
-         Height          =   5640
+         Height          =   315
+         TabIndex        =   17
+         Style           =   2
+         ToolTipText     =   "The form and its controls"
+      End
+      Begin VB.PictureBox picProperties
+         Left            =   0
+         Top             =   720
+         Width           =   2265
+         Height          =   4900
+         TabIndex        =   18
          BorderStyle     =   0
-         TabStop         =   0
-         Begin VB.Label lblControls
+         BackColor       =   &H80000005&
+         ScaleMode       =   3
+         AutoRedraw      =   -1
+         Begin VB.TextBox txtProperty
             Left            =   0
-            Top             =   360
-            Width           =   2490
-            Height          =   255
-            TabIndex        =   17
-            Caption         =   "Form and controls"
-         End
-         Begin VB.ListBox lstObjects
-            Left            =   0
-            Top             =   645
-            Width           =   2490
-            Height          =   1620
-            TabIndex        =   18
-         End
-         Begin VB.Label lblPosition
-            Left            =   0
-            Top             =   2340
-            Width           =   2490
-            Height          =   255
+            Top             =   0
+            Width           =   60
+            Height          =   20
             TabIndex        =   19
-            Caption         =   "Position and size (twips)"
-         End
-         Begin VB.Label lblX
-            Left            =   0
-            Top             =   2700
-            Width           =   825
-            Height          =   255
-            TabIndex        =   20
-            Caption         =   "Left"
-         End
-         Begin VB.TextBox txtX
-            Left            =   900
-            Top             =   2640
-            Width           =   1485
-            Height          =   330
-            TabIndex        =   21
-         End
-         Begin VB.Label lblY
-            Left            =   0
-            Top             =   3105
-            Width           =   825
-            Height          =   255
-            TabIndex        =   22
-            Caption         =   "Top"
-         End
-         Begin VB.TextBox txtY
-            Left            =   900
-            Top             =   3045
-            Width           =   1485
-            Height          =   330
-            TabIndex        =   23
-         End
-         Begin VB.Label lblW
-            Left            =   0
-            Top             =   3510
-            Width           =   825
-            Height          =   255
-            TabIndex        =   24
-            Caption         =   "Width"
-         End
-         Begin VB.TextBox txtW
-            Left            =   900
-            Top             =   3450
-            Width           =   1485
-            Height          =   330
-            TabIndex        =   25
-         End
-         Begin VB.Label lblH
-            Left            =   0
-            Top             =   3915
-            Width           =   825
-            Height          =   255
-            TabIndex        =   26
-            Caption         =   "Height"
-         End
-         Begin VB.TextBox txtH
-            Left            =   900
-            Top             =   3855
-            Width           =   1485
-            Height          =   330
-            TabIndex        =   27
-         End
-         Begin VB.Label lblCaption
-            Left            =   0
-            Top             =   4320
-            Width           =   825
-            Height          =   255
-            TabIndex        =   28
-            Caption         =   "Caption"
-         End
-         Begin VB.TextBox txtCaption
-            Left            =   900
-            Top             =   4260
-            Width           =   1485
-            Height          =   330
-            TabIndex        =   29
+            BorderStyle     =   0
+            Visible         =   0
          End
          Begin VB.ComboBox cboProperty
             Left            =   0
-            Top             =   4665
-            Width           =   1140
+            Top             =   0
+            Width           =   60
             Height          =   315
-            TabIndex        =   62
+            TabIndex        =   20
             Style           =   2
+            Visible         =   0
          End
-         Begin VB.ComboBox cboValue
-            Left            =   1200
-            Top             =   4665
-            Width           =   1185
-            Height          =   315
-            TabIndex        =   63
-            Style           =   2
-         End
-         Begin VB.CommandButton cmdApply
+         Begin VB.CommandButton cmdProperty
             Left            =   0
-            Top             =   4695
-            Width           =   2385
-            Height          =   330
-            TabIndex        =   30
-            Caption         =   "&Apply properties"
-         End
-         Begin VB.ComboBox cboParts
-            Left            =   0
-            Top             =   5160
-            Width           =   1530
-            Height          =   330
-            TabIndex        =   31
-            Style           =   2
-         End
-         Begin VB.CommandButton cmdAdd
-            Left            =   1635
-            Top             =   5160
-            Width           =   750
-            Height          =   330
-            TabIndex        =   32
-            Caption         =   "Add"
+            Top             =   0
+            Width           =   20
+            Height          =   20
+            TabIndex        =   21
+            Caption         =   "..."
+            Visible         =   0
          End
       End
-      Begin VB.VScrollBar vsbInspector
+      Begin VB.VScrollBar vsbProperties
          Left            =   2265
-         Top             =   300
+         Top             =   720
          Width           =   255
-         Height          =   5340
+         Height          =   4900
+         TabStop         =   0
+         Visible         =   0
+      End
+   End
+   Begin VB.PictureBox paneToolbox
+      Left            =   2310
+      Top             =   1785
+      Width           =   1350
+      Height          =   5940
+      BorderStyle     =   0
+      TabStop         =   0
+      Begin VB.PictureBox gripToolbox
+         Left            =   0
+         Top             =   0
+         Width           =   1350
+         Height          =   300
+         BorderStyle     =   0
+         BackColor       =   &H00E4DDD1&
+         AutoRedraw      =   -1
+         TabStop         =   0
+      End
+      Begin VB.PictureBox picToolbox
+         Left            =   0
+         Top             =   330
+         Width           =   1350
+         Height          =   5600
+         TabIndex        =   11
+         BorderStyle     =   0
+         ScaleMode       =   3
+         AutoRedraw      =   -1
+      End
+      Begin VB.VScrollBar vsbToolbox
+         Left            =   1095
+         Top             =   330
+         Width           =   255
+         Height          =   5600
          TabStop         =   0
          Visible         =   0
       End
@@ -591,45 +520,6 @@ Begin VB.Form frmEditor
          EndProperty
       End
    End
-   Begin VB.TextBox txtWorkspace
-      Left            =   1035
-      Top             =   120
-      Width           =   12015
-      Height          =   330
-      TabIndex        =   1
-      Locked          =   -1
-   End
-   Begin VB.CommandButton cmdDesign
-      Left            =   2310
-      Top             =   1335
-      Width           =   975
-      Height          =   330
-      TabIndex        =   11
-      Caption         =   "&Design"
-   End
-   Begin VB.CommandButton cmdSource
-      Left            =   3390
-      Top             =   1335
-      Width           =   975
-      Height          =   330
-      TabIndex        =   12
-      Caption         =   "S&ource"
-   End
-   Begin VB.CommandButton cmdUndo
-      Left            =   4470
-      Top             =   1335
-      Width           =   1470
-      Height          =   330
-      TabIndex        =   13
-      Caption         =   "&Undo layout"
-   End
-   Begin VB.Label lblDocument
-      Left            =   6090
-      Top             =   1395
-      Width           =   4095
-      Height          =   255
-      TabIndex        =   14
-   End
    Begin VB.PictureBox picMargin
       Index           =   0
       BeginProperty Font
@@ -733,6 +623,9 @@ Begin VB.Form frmEditor
       Begin VB.Menu mnuUndo
          Caption         =   "&Undo Layout"
       End
+      Begin VB.Menu mnuDelete
+         Caption         =   "&Delete Control"
+      End
    End
    Begin VB.Menu mnuView
       Caption         =   "&View"
@@ -750,6 +643,9 @@ Begin VB.Form frmEditor
       End
       Begin VB.Menu mnuFilesPane
          Caption         =   "&Project Files"
+      End
+      Begin VB.Menu mnuToolboxPane
+         Caption         =   "Toolbo&x"
       End
       Begin VB.Menu mnuPropertiesPane
          Caption         =   "P&roperties"
@@ -795,7 +691,7 @@ Begin VB.Form frmEditor
          Caption         =   "&Line Numbers"
       End
       Begin VB.Menu mnuSyntaxColors
-         Caption         =   "Synta&x Colors"
+         Caption         =   "S&yntax Colors"
       End
       Begin VB.Menu mnuShellSeparator
          Caption         =   "-"
@@ -1030,10 +926,9 @@ Private fileCount As Long
 Private savedText As String
 Private documentText As String
 Private sourceShown As String
-Private undoText As String
-Private hasUndo As Boolean
 Private designing As Boolean
 Private settingLists As Boolean
+Private undoLists() As Collection   ' of each file: its layouts before the changes
 Private scaleFactor As Double
 Private picked As Long
 Private dragging As Boolean
@@ -1048,11 +943,23 @@ Private frameEndY As Double
 Private resizing As Long
 Private outlineX As Single
 Private outlineY As Single
-Private settingFrame As Boolean
 Private menuToOpen As Long
 Private Const Margin As Long = 210
 Private WithEvents toolBar As WfcCommandBar
 Private WithEvents docks As WfcDockHost
+Private WithEvents grid As WfcPropertyGrid
+Private WithEvents palette As WfcToolPalette
+' The controls of the toolbox: the class, the Object= value of its library and
+' the file that describes it ("" where there is none).
+Private Type ToolPart
+    Kind As String
+    Library As String
+    Source As String
+End Type
+Private parts() As ToolPart
+Private partCount As Long
+Private tool As String              ' the class to draw, or ""
+Private drawing As Boolean          ' the outline of a new control
 Private panelsX As Long             ' the area of the panels
 Private panelsY As Long
 Private panelsW As Long
@@ -1104,8 +1011,6 @@ Private Type DocumentInfo
     Saved As String
     Content As String
     Shown As String
-    Undo As String
-    HasUndo As Boolean
     Designing As Boolean
     Picked As Long
     Known As String
@@ -1124,6 +1029,8 @@ Private arrangingAll As Boolean
 Private Sub Form_Load()
     Dim path As String
     ReDim documents(0 To 0)
+    ReDim undoLists(0 To 0)
+    Set undoLists(0) = New Collection
     Set sourceBox = txtSource(0)
     Set marginBox = picMargin(0)
     Set layoutBox = picLayout(0)
@@ -1133,16 +1040,18 @@ Private Sub Form_Load()
     docks.Attach Me, 120
     PrepareIcons
     docks.AddPanel "files", "Project files", paneFiles, gripFiles, 1500, 1500, 2700, 5400
-    docks.AddPanel "properties", "Properties", paneInspector, gripInspector, 2400, 1500, 2800, 6180
+    docks.AddPanel "toolbox", "Toolbox", paneToolbox, gripToolbox, 840, 1500, 1500, 5400
+    docks.AddPanel "properties", "Properties", paneInspector, gripInspector, 1800, 1500, 3300, 6180
     docks.AddPanel "watch", "Watches", paneWatch, gripWatch, 1500, 1800, 4500, 5400
     docks.AddPanel "console", "Console", paneConsole, gripConsole, 2400, 1560, 7200, 3120
     docks.AddPanel "problems", "Problems", paneProblems, gripProblems, 1800, 1200, 7200, 3120
     docks.AddPanel "git", "Source Control", paneGit, gripGit, 2100, 3600, 3300, 6000
     docks.Places.DockSide "files", "left", 2700
+    docks.Places.DockBeside "toolbox", "files", "right", 1290
     docks.Places.DockWith "git", "files"
     docks.Places.SetOpen "git", False
     docks.Places.DockSide "watch", "right", 3000
-    docks.Places.DockBeside "properties", "watch", "left", 2520
+    docks.Places.DockBeside "properties", "watch", "left", 3000
     docks.Places.DockSide "console", "bottom", 1830
     docks.Places.SetOpen "watch", False
     docks.Places.DockWith "problems", "console"
@@ -1177,7 +1086,15 @@ Private Sub Form_Load()
     toolBar.AddSeparator
     toolBar.AddButton "breakpoint", "Toggle Breakpoint (F9)", "breakpoint"
     toolBar.AddButton "watch", "Watches", "watch"
+    toolBar.AddSeparator
+    toolBar.AddButton "design", "Design", "design"
+    toolBar.AddButton "source", "Source", "source"
+    toolBar.AddButton "undo", "Undo Layout", "undo"
     docks.AddBar "standard", toolBar
+    Set grid = New WfcPropertyGrid
+    grid.Attach picProperties, vsbProperties, txtProperty, cboProperty, cmdProperty
+    Set palette = New WfcToolPalette
+    palette.Attach picToolbox, vsbToolbox
     docks.KeepDefault
     Call docks.Restore(EditorSetting("View", "Layout", ""))
     lineNumbers = EditorNumber("View", "LineNumbers", 1) <> 0
@@ -1188,7 +1105,8 @@ Private Sub Form_Load()
     panesReady = True
     SetEditorIcon Me.hwnd
     FillParts
-    WidenList cboValue.hwnd, 140
+    WidenList cboObjects.hwnd, 220
+    WidenList cboProperty.hwnd, 160
     path = Unquote(Trim$(Command$))
     ShowView False
     If Len(path) > 0 Then OpenWorkspace path
@@ -1199,7 +1117,7 @@ Private Sub Form_Resize()
 End Sub
 
 Private Sub ArrangeEditor()
-    Dim x As Long, y As Long, w As Long, h As Long, below As Long, room As Long
+    Dim x As Long, y As Long, w As Long, h As Long
     If Not panesReady Then Exit Sub
     w = Me.ScaleWidth
     h = Me.ScaleHeight
@@ -1210,26 +1128,12 @@ Private Sub ArrangeEditor()
         stsEditor.Panels("message").Width = w - stsEditor.Panels("mode").Width
     End If
     h = h - stsEditor.Height
-    ' The toolbar takes a strip of its edge, then the line of the workspace and
-    ' the active file, and the panels have what is left.
+    ' The toolbar takes a strip of its edge, and the panels have what is left.
     docks.ArrangeBars x, y, w, h
-    lblWorkspace.Move x + 120, y + 185
-    below = x + w - 120 - cmdUndo.Width
-    cmdUndo.Move below, y + 120
-    cmdSource.Move below - 1035, y + 120
-    cmdDesign.Move below - 2070, y + 120
-    room = below - 2070 - x - 1155
-    lblDocument.Visible = room > 3600
-    If lblDocument.Visible Then
-        lblDocument.Move below - 2070 - 2520, y + 185, 2400
-        room = room - 2520
-    End If
-    If room < 300 Then room = 300
-    txtWorkspace.Move x + 1035, y + 120, room
     panelsX = x + 120
-    panelsY = y + 615
+    panelsY = y + 105
     panelsW = w - 240
-    panelsH = h - 735
+    panelsH = h - 225
     arrangingAll = True
     docks.ArrangePanels panelsX, panelsY, panelsW, panelsH
     If current > 0 Then PlaceDocument current
@@ -1255,6 +1159,7 @@ Private Sub docks_PanelSized(ByVal Key As String)
     Select Case Key
     Case "files": SizeFiles
     Case "properties": SizeInspector
+    Case "toolbox": palette.Place 0, 330, paneToolbox.ScaleWidth, paneToolbox.ScaleHeight - 330
     Case "watch": SizeWatches
     Case "console": SizeConsole
     Case "problems": SizeProblems
@@ -1275,63 +1180,12 @@ Private Sub SizeFiles()
     cmdUnlink.Top = cmdLink.Top
 End Sub
 
-' The inspector has a least height; in less room it scrolls.
 Private Sub SizeInspector()
-    Dim width As Long, room As Long, y As Long, listHeight As Long
+    Dim width As Long
     width = paneInspector.ScaleWidth
-    room = paneInspector.ScaleHeight
-    listHeight = room - 4185
-    If listHeight < 600 Then listHeight = 600
-    vsbInspector.Visible = room < listHeight + 4185
-    If vsbInspector.Visible Then
-        width = width - vsbInspector.Width
-        vsbInspector.Move width, 300, vsbInspector.Width, room - 300
-        ' (In steps of 15 twips.)
-        vsbInspector.Max = (listHeight + 4185 - room) \ 15
-        vsbInspector.SmallChange = 25
-        vsbInspector.LargeChange = 60
-    Else
-        vsbInspector.Value = 0
-    End If
-    If width < 1500 Then Exit Sub
-    lstObjects.Height = listHeight
-    y = lstObjects.Top + lstObjects.Height + 105
-    lblPosition.Top = y
-    txtX.Top = y + 315
-    txtY.Top = txtX.Top + 375
-    txtW.Top = txtY.Top + 375
-    txtH.Top = txtW.Top + 375
-    txtCaption.Top = txtH.Top + 375
-    lblX.Top = txtX.Top + 45
-    lblY.Top = txtY.Top + 45
-    lblW.Top = txtW.Top + 45
-    lblH.Top = txtH.Top + 45
-    lblCaption.Top = txtCaption.Top + 45
-    cmdApply.Top = txtCaption.Top + 405
-    cboProperty.Top = cmdApply.Top + 435
-    cboValue.Top = cboProperty.Top
-    cboParts.Top = cboProperty.Top + 420
-    cmdAdd.Top = cboParts.Top
-    lstObjects.Width = width
-    txtX.Width = width - 975
-    txtY.Width = txtX.Width
-    txtW.Width = txtX.Width
-    txtH.Width = txtX.Width
-    txtCaption.Width = txtX.Width
-    cmdApply.Width = width - 90
-    cboProperty.Width = 1215
-    cboValue.Left = 1275
-    cboValue.Width = width - 1365
-    bodyInspector.Move 0, -15 * vsbInspector.Value, width, listHeight + 4185
-    gripInspector.ZOrder 0
-End Sub
-
-Private Sub vsbInspector_Change()
-    bodyInspector.Top = -15 * vsbInspector.Value
-End Sub
-
-Private Sub vsbInspector_Scroll()
-    bodyInspector.Top = -15 * vsbInspector.Value
+    If width < 900 Or paneInspector.ScaleHeight < 1100 Then Exit Sub
+    cboObjects.Width = width
+    grid.Place 0, 720, width, paneInspector.ScaleHeight - 720
 End Sub
 
 Private Sub SizeWatches()
@@ -1424,6 +1278,8 @@ Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
         panesReady = False
         tmrLint.Enabled = False
         CloseCodeViews
+        grid.Shutdown
+        palette.Shutdown
         docks.Shutdown
     End If
 End Sub
@@ -1438,6 +1294,8 @@ Private Sub SyncWindowMenus()
     mnuFilesPane.Checked = docks.IsShown("files")
     mnuPropertiesPane.Checked = docks.IsShown("properties")
     mnuPropertiesPane.Enabled = ExtensionOf(activePath) = "frm"
+    mnuToolboxPane.Checked = docks.IsShown("toolbox")
+    mnuToolboxPane.Enabled = mnuPropertiesPane.Enabled
     mnuConsolePane.Checked = docks.IsShown("console")
     mnuWatchPane.Checked = docks.IsShown("watch")
     mnuProblemsPane.Checked = docks.IsShown("problems")
@@ -1453,15 +1311,8 @@ Private Sub TogglePane(ByVal id As Long)
     Select Case id
     Case 1: toolBar.SetOpen Not toolBar.Visible
     Case 2: docks.SetOpen "files", Not docks.IsShown("files")
-    Case 3
-        If ExtensionOf(activePath) <> "frm" Then Exit Sub
-        If Not designing Then
-            SyncSource
-            docks.SetOpen "properties", True
-            ShowView True
-        Else
-            docks.SetOpen "properties", Not docks.IsShown("properties")
-        End If
+    Case 3: ToggleDesignPane "properties"
+    Case 8: ToggleDesignPane "toolbox"
     Case 4: docks.SetOpen "console", Not docks.IsShown("console")
     Case 5: docks.SetOpen "watch", Not docks.IsShown("watch")
     Case 6: docks.SetOpen "problems", Not docks.IsShown("problems")
@@ -1470,6 +1321,18 @@ Private Sub TogglePane(ByVal id As Long)
         docks.SetOpen "git", Not docks.IsShown("git")
         If docks.IsShown("git") Then RefreshGit
     End Select
+End Sub
+
+' A panel that is there in Design view only.
+Private Sub ToggleDesignPane(ByVal key As String)
+    If ExtensionOf(activePath) <> "frm" Then Exit Sub
+    If Not designing Then
+        SyncSource
+        docks.SetOpen key, True
+        ShowView True
+    Else
+        docks.SetOpen key, Not docks.IsShown(key)
+    End If
 End Sub
 
 Private Sub Form_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1481,7 +1344,8 @@ Private Sub ChoosePanes()
     TogglePane PaneContextMenu(Me.hwnd, toolBar.Visible, docks.IsShown("files"), _
                               docks.IsShown("properties"), docks.IsShown("console"), _
                               docks.IsShown("watch"), docks.IsShown("problems"), _
-                              docks.IsShown("git"), mnuGitPane.Enabled)
+                              docks.IsShown("git"), mnuGitPane.Enabled, _
+                              docks.IsShown("toolbox"))
 End Sub
 
 Private Sub mnuToolsPane_Click()
@@ -1494,6 +1358,10 @@ End Sub
 
 Private Sub mnuPropertiesPane_Click()
     TogglePane 3
+End Sub
+
+Private Sub mnuToolboxPane_Click()
+    TogglePane 8
 End Sub
 
 Private Sub mnuConsolePane_Click()
@@ -1530,6 +1398,11 @@ Private Sub EditorStatus(ByVal text As String)
     If Not editorConsole Is Nothing Then editorConsole.WriteLine text
 End Sub
 
+' A hint while the user works, which the console need not keep.
+Private Sub EditorTip(ByVal text As String)
+    stsEditor.Panels("message").Text = text
+End Sub
+
 Private Sub SyncCommands()
     Dim i As Long
     ListOpenFiles
@@ -1538,9 +1411,10 @@ Private Sub SyncCommands()
     mnuClose.Enabled = mnuSave.Enabled
     mnuCloseAll.Enabled = mnuSave.Enabled
     mnuNextDocument.Enabled = NextDocument() <> current
-    mnuUndo.Enabled = cmdUndo.Enabled
-    mnuDesign.Enabled = cmdDesign.Enabled
-    mnuSource.Enabled = cmdSource.Enabled
+    mnuUndo.Enabled = designing And undoLists(current).Count > 0
+    mnuDelete.Enabled = designing And picked > 0
+    mnuDesign.Enabled = ExtensionOf(activePath) = "frm" And Not designing
+    mnuSource.Enabled = Len(activePath) > 0 And designing
     mnuDesign.Checked = designing
     mnuSource.Checked = Not designing And Len(activePath) > 0
     mnuAddFile.Enabled = cmdLink.Enabled
@@ -1586,6 +1460,9 @@ Private Sub SyncCommands()
     toolBar.SetEnabled "over", mnuStepOver.Enabled
     toolBar.SetEnabled "out", mnuStepOut.Enabled
     toolBar.SetEnabled "breakpoint", mnuBreakpoint.Enabled
+    toolBar.SetEnabled "design", mnuDesign.Enabled
+    toolBar.SetEnabled "source", mnuSource.Enabled
+    toolBar.SetEnabled "undo", mnuUndo.Enabled
     ShowModeCaption
 End Sub
 
@@ -1677,15 +1554,33 @@ Private Sub mnuExit_Click()
 End Sub
 
 Private Sub mnuUndo_Click()
-    cmdUndo_Click
+    Dim before As String, count As Long
+    count = undoLists(current).Count
+    If Not designing Or count = 0 Then Exit Sub
+    before = undoLists(current)(count)
+    undoLists(current).Remove count
+    FollowDocument documentText, before
+    documentText = before
+    ShowView True
+End Sub
+
+Private Sub ForgetUndo()
+    Set undoLists(current) = New Collection
+End Sub
+
+Private Sub mnuDelete_Click()
+    If Not designing Or picked < 1 Or picked >= ItemCount Then Exit Sub
+    EraseItem
 End Sub
 
 Private Sub mnuDesign_Click()
-    cmdDesign_Click
+    If current = 0 Or ExtensionOf(activePath) <> "frm" Then Exit Sub
+    SyncSource
+    ShowView True
 End Sub
 
 Private Sub mnuSource_Click()
-    cmdSource_Click
+    ShowView False
 End Sub
 
 Private Sub mnuAddFile_Click()
@@ -1721,6 +1616,9 @@ Private Sub toolBar_ButtonClick(ByVal Key As String)
     Case "out": mnuStepOut_Click
     Case "breakpoint": ToggleBreakpoint
     Case "watch": TogglePane 5
+    Case "design": mnuDesign_Click
+    Case "source": mnuSource_Click
+    Case "undo": mnuUndo_Click
     End Select
 End Sub
 
@@ -1827,7 +1725,6 @@ Private Sub NewFormFile()
         End If
     Else
         workspacePath = path
-        txtWorkspace.Text = path
         runTarget = ""
         LoadFileList
         LoadDocument path
@@ -1872,7 +1769,8 @@ Private Sub SetWorkspace(ByVal path As String)
     If ExtensionOf(path) = "vbp" Or ExtensionOf(path) = "bas" Then
         runTarget = workspacePath
     End If
-    txtWorkspace.Text = workspacePath
+    tvwFiles.ToolTipText = workspacePath
+    docks.SetTip "files", workspacePath
     LoadFileList
     FillParts
     ForgetProblems
@@ -2099,7 +1997,7 @@ End Sub
 
 Private Sub mnuTreeObject_Click()
     OpenChosenFile
-    If cmdDesign.Enabled Then cmdDesign_Click
+    If mnuDesign.Enabled Then mnuDesign_Click
 End Sub
 
 Private Sub mnuTreeAdd_Click()
@@ -2127,8 +2025,6 @@ Private Sub UseDocument(ByVal index As Long)
         documents(current).Saved = savedText
         documents(current).Content = documentText
         documents(current).Shown = sourceShown
-        documents(current).Undo = undoText
-        documents(current).HasUndo = hasUndo
         documents(current).Designing = designing
         documents(current).Picked = picked
         documents(current).Known = sourceKnown
@@ -2138,8 +2034,6 @@ Private Sub UseDocument(ByVal index As Long)
         savedText = documents(current).Saved
         documentText = documents(current).Content
         sourceShown = documents(current).Shown
-        undoText = documents(current).Undo
-        hasUndo = documents(current).HasUndo
         designing = documents(current).Designing
         picked = documents(current).Picked
         sourceKnown = documents(current).Known
@@ -2176,6 +2070,8 @@ Private Function FreeDocument() As Long
     Next i
     i = documentCount + 1
     ReDim Preserve documents(0 To i)
+    ReDim Preserve undoLists(0 To i)
+    Set undoLists(i) = New Collection
     Set pane = Controls.Add("VB.PictureBox", "paneDocument" & CStr(i))
     pane.BorderStyle = 0
     pane.TabStop = False
@@ -2218,13 +2114,20 @@ Private Sub ActivateDocument(ByVal index As Long)
     If Not docks.IsShown(DocumentKey(index)) Then docks.SetOpen DocumentKey(index), True
 End Sub
 
-' The file's name, on its tab and beside the view buttons.
+' The file's name on its tab, whose tooltip has the whole path. (The window's
+' Tag has the name too, for those who read the window.)
 Private Sub ShowTitle()
     Dim title As String
     title = FileTitle(activePath)
     If current > 0 And SourceChanged() Then title = title & " *"
-    lblDocument.Caption = title
-    If current > 0 Then docks.SetTitle DocumentKey(current), title
+    ShowTab title
+End Sub
+
+Private Sub ShowTab(ByVal title As String)
+    If Me.Tag <> title Then Me.Tag = title
+    If current = 0 Then Exit Sub
+    docks.SetTitle DocumentKey(current), title
+    docks.SetTip DocumentKey(current), activePath
 End Sub
 
 Private Function SourceChanged() As Boolean
@@ -2315,6 +2218,7 @@ Private Sub DropDocument()
     layoutBox.Cls
     UseDocument 0
     documents(index) = blank
+    Set undoLists(index) = New Collection
     If itemsOf = index Then itemsOf = 0
     docks.SetOpen DocumentKey(index), False
 End Sub
@@ -2461,7 +2365,7 @@ Private Sub LoadDocument(ByVal path As String)
     documents(index).Path = path
     savedText = text
     documentText = text
-    hasUndo = False
+    ForgetUndo
     picked = 0
     marginShown = ""
     docks.SetTitle DocumentKey(index), FileTitle(path)
@@ -2487,7 +2391,7 @@ Private Sub SyncSource()
     Else
         documentText = Replace(content, vbCrLf, vbLf)
     End If
-    hasUndo = False
+    ForgetUndo
 End Sub
 
 Private Sub txtSource_Change(Index As Integer)
@@ -2497,8 +2401,7 @@ Private Sub txtSource_Change(Index As Integer)
     If Index <> current Or Len(activePath) = 0 Or designing Then Exit Sub
     codeViews(Index).TextChanged
     QueueLint activePath
-    lblDocument.Caption = FileTitle(activePath) & " *"
-    docks.SetTitle DocumentKey(current), lblDocument.Caption
+    ShowTab FileTitle(activePath) & " *"
     If FileHasBreakpoints(FileTitle(activePath)) Then
         text = sourceBox.Text
         If MoveBreakpoints(FileTitle(activePath), sourceKnown, text, _
@@ -2594,7 +2497,7 @@ Private Sub ReloadFile(ByVal path As String)
     UseDocument FindDocument(path)
     savedText = text
     documentText = text
-    hasUndo = False
+    ForgetUndo
     ShowSource
     UseDocument before
     borrowing = False
@@ -2663,9 +2566,7 @@ End Sub
 ' The commands and panels that go with the view of the file in use.
 Private Sub SyncView()
     docks.SetAvailable "properties", designing
-    cmdUndo.Enabled = designing And hasUndo
-    cmdSource.Enabled = Len(activePath) > 0 And designing
-    cmdDesign.Enabled = ExtensionOf(activePath) = "frm" And Not designing
+    docks.SetAvailable "toolbox", designing
     SyncFileCommands
     If designing Then
         stsEditor.Panels("mode").Text = "Design"
@@ -2676,35 +2577,20 @@ Private Sub SyncView()
     End If
 End Sub
 
-Private Sub cmdDesign_Click()
-    If current = 0 Then Exit Sub
-    SyncSource
-    ShowView True
-End Sub
-
-Private Sub cmdSource_Click()
-    ShowView False
-End Sub
-
 Private Sub RefreshLayouts()
-    Dim i As Long, label As String, parent As Long, depth As Long
+    Dim i As Long, label As String, kind As String
     settingLists = True
-    lstObjects.Clear
+    cboObjects.Clear
     itemsOf = current
     If ReadLayout(documentText) Then
         For i = 0 To ItemCount - 1
-            parent = Items(i).Parent
-            depth = 0
-            Do While parent >= 0
-                depth = depth + 1
-                parent = Items(parent).Parent
-            Loop
-            label = Space$(depth * 2) & Items(i).Name
+            label = Items(i).Name
             If Len(Items(i).Index) > 0 Then label = label & "(" & Items(i).Index & ")"
-            lstObjects.AddItem label
+            kind = Items(i).Kind
+            cboObjects.AddItem label & " " & Mid$(kind, InStr(kind, ".") + 1)
         Next i
         If picked >= ItemCount Then picked = 0
-        lstObjects.ListIndex = picked
+        cboObjects.ListIndex = picked
     Else
         EditorStatus "Cannot read this form header. Open Source to edit it."
     End If
@@ -2713,54 +2599,120 @@ Private Sub RefreshLayouts()
     DrawLayout
 End Sub
 
-Private Sub lstObjects_Click()
-    If settingLists Or lstObjects.ListIndex < 0 Then Exit Sub
-    picked = lstObjects.ListIndex
-    ShowProperties
-    DrawLayout
+Private Sub cboObjects_Click()
+    If settingLists Or cboObjects.ListIndex < 0 Then Exit Sub
+    PickObject cboObjects.ListIndex
 End Sub
 
+' ---- The properties of the item that is selected
+
 Private Sub ShowProperties()
-    Dim hasBounds As Boolean
-    cmdApply.Enabled = ItemCount > 0
-    cmdAdd.Enabled = cmdApply.Enabled
-    txtCaption.Enabled = False
-    txtX.Enabled = False
-    txtY.Enabled = False
-    txtW.Enabled = False
-    txtH.Enabled = False
-    txtX.Text = ""
-    txtY.Text = ""
-    txtW.Text = ""
-    txtH.Text = ""
-    txtCaption.Text = ""
-    cboProperty.Enabled = ItemCount > 0
-    cboValue.Enabled = ItemCount > 0
-    If ItemCount = 0 Then Exit Sub
-    hasBounds = (picked = 0 Or (Items(picked).W > 0 And Items(picked).H > 0)) _
-                And LCase$(Items(picked).Kind) <> "vb.line"
-    If hasBounds Then
-        txtX.Enabled = picked > 0
-        txtY.Enabled = picked > 0
-        txtW.Enabled = True
-        txtH.Enabled = True
-        If picked > 0 Then
-            txtX.Text = CStr(Items(picked).X)
-            txtY.Text = CStr(Items(picked).Y)
-        End If
-        txtW.Text = CStr(Items(picked).W)
-        txtH.Text = CStr(Items(picked).H)
+    Dim i As Long, shown As String
+    mnuDelete.Enabled = designing And picked > 0
+    grid.Clear
+    If ItemCount > 0 Then
+        ReadProperties documentText, picked, SourceOf(Items(picked).Kind)
+        grid.AddRow "(Name)", "(Name)", Items(picked).Name, "text"
+        For i = 0 To PropertyCount - 1
+            shown = ShownProperty(i, activePath)
+            grid.AddRow Properties(i).Name, _
+                Properties(i).Name, shown, PropertyRow(i, shown), _
+                PropertyDiffers(i, picked, activePath), PropertyChoices(i), PropertySwatch(i)
+        Next i
     End If
-    lblCaption.Caption = Items(picked).LabelKey
-    If Items(picked).LabelInResource Then
-        txtCaption.Text = "(from .frx)"
-    ElseIf Len(Items(picked).LabelKey) > 0 Then
-        txtCaption.Enabled = True
-        txtCaption.Text = Items(picked).LabelText
-    End If
-    cmdApply.Enabled = hasBounds Or txtCaption.Enabled
-    ShowFrameProperties
+    grid.Finish
 End Sub
+
+Private Sub grid_Changed(ByVal Key As String, ByVal Value As String, _
+                               ByVal Index As Long)
+    Dim changed As String, problem As String, before As String
+    If ItemCount = 0 Then Exit Sub
+    If Key = "(Name)" Then
+        before = Items(picked).Name
+        changed = RenamedItem(documentText, picked, Value, problem)
+        If Len(problem) = 0 And changed <> documentText Then
+            CommitLayout changed
+            EditorStatus "Renamed " & before & ". Code that uses the old name does not change."
+        End If
+    Else
+        changed = ChangedProperty(documentText, picked, PropertyIndex(Key), Value, Index, _
+                                  problem)
+        If Len(problem) = 0 Then CommitLayout changed
+    End If
+    If Len(problem) > 0 Then EditorStatus problem
+End Sub
+
+Private Sub grid_ResetRow(ByVal Key As String)
+    If ItemCount = 0 Or PropertyIndex(Key) < 0 Then Exit Sub
+    CommitLayout ResetProperty(documentText, picked, PropertyIndex(Key))
+End Sub
+
+' The dialog of a row.
+Private Sub grid_MoreClick(ByVal Key As String)
+    Dim index As Long, title As String, color As Long, value As String, before As String
+    Dim changed As String, problem As String, path As String
+    index = PropertyIndex(Key)
+    If ItemCount = 0 Or index < 0 Then Exit Sub
+    title = Items(picked).Name & "." & Key
+    Select Case Properties(index).Kind
+    Case "c"
+        color = PropertyColor(index)
+        If Not frmWfcColors.Pick(color, title, Me, dlgFile) Then Exit Sub
+        changed = ChangedProperty(documentText, picked, index, CStr(color), -1, problem)
+    Case "f"
+        If Not PickFont(index) Then Exit Sub
+        changed = WithFont(documentText, picked, index, dlgFile.FontName, dlgFile.FontSize, _
+            dlgFile.FontBold, dlgFile.FontItalic, dlgFile.FontUnderline, dlgFile.FontStrikethru)
+    Case "p"
+        path = PickPath("Load a picture for " & title, "Pictures|*.bmp;*.dib;*.ico;*.cur;" & _
+            "*.gif;*.jpg;*.jpeg;*.wmf;*.emf|All files|*.*", "", False)
+        If Len(path) = 0 Then Exit Sub
+        If Not ReadFileText(path, value) Then
+            EditorStatus "Cannot read " & FileTitle(path) & "."
+            Exit Sub
+        End If
+        changed = WithBinary(documentText, picked, index, activePath, value, problem)
+    Case "l", "i"
+        value = ListLines(index, activePath)
+        before = value
+        If Not frmValue.Edit(value, title, "One item to a line", Me) Then Exit Sub
+        If value = before Then Exit Sub
+        changed = WithBinary(documentText, picked, index, activePath, value, problem)
+    Case Else
+        value = ShownProperty(index, activePath)
+        before = value
+        If Not frmValue.Edit(value, title, "", Me) Then Exit Sub
+        If value = before Then Exit Sub
+        If InStr(value, vbLf) > 0 Then
+            changed = WithBinary(documentText, picked, index, activePath, value, problem)
+        Else
+            changed = ChangedProperty(documentText, picked, index, value, -1, problem)
+        End If
+    End Select
+    If Len(problem) > 0 Then EditorStatus problem Else CommitLayout changed
+End Sub
+
+' Windows' font dialog; the answer stays in dlgFile.
+Private Function PickFont(ByVal index As Long) As Boolean
+    Dim answer() As String
+    FontToDialog index, dlgFile
+    ' (The tests have no user to choose: `Font=name,size,bold,italic`.)
+    If Len(EditorSetting("Test", "Font", "")) > 0 Then
+        answer = Split(EditorSetting("Test", "Font", ""), ",")
+        dlgFile.FontName = answer(0)
+        dlgFile.FontSize = Val(answer(1))
+        dlgFile.FontBold = answer(2) = "1"
+        dlgFile.FontItalic = answer(3) = "1"
+        PickFont = True
+        Exit Function
+    End If
+    On Error GoTo Cancelled
+    dlgFile.CancelError = True
+    dlgFile.Flags = 257
+    dlgFile.ShowFont
+    PickFont = True
+Cancelled:
+End Function
 
 Private Function InComponentTray(ByVal id As Long) As Boolean
     If IsMenu(id) Then Exit Function    ' the menus are on the form's menu bar
@@ -2944,6 +2896,16 @@ Private Sub picLayout_MouseDown(Index As Integer, Button As Integer, Shift As In
     Dim i As Long, tx As Double, ty As Double, chosen As Long
     ActivateDocument Index
     If Button <> 1 Or scaleFactor <= 0 Or ItemCount = 0 Then Exit Sub
+    If Len(tool) > 0 Then
+        ' A tool of the toolbox: the drag gives the control its place.
+        drawing = True
+        startX = X
+        startY = Y
+        outlineX = X
+        outlineY = Y
+        DrawPartOutline
+        Exit Sub
+    End If
     tx = (X - clientX) / scaleFactor
     ty = (Y - clientY) / scaleFactor
     resizing = FrameEdgeAt(X, Y)
@@ -2979,7 +2941,7 @@ End Sub
 Private Sub PickObject(ByVal id As Long)
     picked = id
     settingLists = True
-    lstObjects.ListIndex = picked
+    cboObjects.ListIndex = picked
     settingLists = False
     ShowProperties
     DrawLayout
@@ -2989,6 +2951,16 @@ Private Sub picLayout_MouseMove(Index As Integer, Button As Integer, Shift As In
                                 X As Single, Y As Single)
     Dim edge As Long
     If Index <> current Then Exit Sub
+    If drawing Then
+        If Button <> 1 Then drawing = False: DrawLayout: Exit Sub
+        DrawPartOutline
+        outlineX = X
+        outlineY = Y
+        DrawPartOutline
+        EditorTip CStr(PartTwips(Abs(X - startX))) & " x " & _
+            CStr(PartTwips(Abs(Y - startY))) & " twips"
+        Exit Sub
+    End If
     If resizing <> 0 And Button = 1 Then
         DrawSizeOutline
         MoveSizeOutline frameEndX + X - startX, frameEndY + Y - startY
@@ -2997,6 +2969,10 @@ Private Sub picLayout_MouseMove(Index As Integer, Button As Integer, Shift As In
         Exit Sub
     End If
     If Button <> 0 Then Exit Sub
+    If Len(tool) > 0 Then
+        If layoutBox.MousePointer <> 2 Then layoutBox.MousePointer = 2
+        Exit Sub
+    End If
     edge = FrameEdgeAt(X, Y)
     Select Case edge
     Case 1: edge = 9
@@ -3027,6 +3003,14 @@ Private Sub picLayout_MouseUp(Index As Integer, Button As Integer, Shift As Inte
                               X As Single, Y As Single)
     Dim changed As String, dx As Long, dy As Long
     If Index <> current Then Exit Sub
+    If drawing Then
+        DrawPartOutline
+        drawing = False
+        PlacePart X, Y
+        ' Ctrl keeps the tool for the next one, as in VB6.
+        If (Shift And 2) = 0 Then palette.Selected = "": tool = ""
+        Exit Sub
+    End If
     If resizing <> 0 Then
         DrawSizeOutline
         MoveSizeOutline frameEndX + X - startX, frameEndY + Y - startY
@@ -3054,6 +3038,117 @@ Private Sub picLayout_MouseUp(Index As Integer, Button As Integer, Shift As Inte
         changed = ChangeLayoutValue(changed, picked, "Top", CStr(Items(picked).Y + dy))
     End If
     CommitLayout changed
+End Sub
+
+' ---- New controls: drawn with a tool of the toolbox
+
+Private Sub DrawPartOutline()
+    layoutBox.DrawMode = 6
+    If tool = "Line" Then
+        layoutBox.Line (startX, startY)-(outlineX, outlineY)
+    Else
+        layoutBox.Line (startX, startY)-(outlineX, outlineY), , B
+    End If
+    layoutBox.DrawMode = 13
+End Sub
+
+' A distance of the drawing as twips of the form, in whole pixels.
+Private Function PartTwips(ByVal distance As Double) As Long
+    PartTwips = CLng(distance / scaleFactor / Screen.TwipsPerPixelX) * Screen.TwipsPerPixelX
+End Function
+
+' The new control where the drag was; after a click one of the usual size.
+Private Sub PlacePart(ByVal x As Single, ByVal y As Single)
+    Dim width As Long, height As Long, parent As Long, i As Long
+    Dim left As Long, top As Long
+    left = PartTwips(startX - clientX)
+    top = PartTwips(startY - clientY)
+    ' The frame or picture box below the start of the drag gets it.
+    For i = 1 To ItemCount - 1
+        If IsContainer(i) And left >= Items(i).AbsX And left < Items(i).AbsX + Items(i).W And _
+           top >= Items(i).AbsY And top < Items(i).AbsY + Items(i).H Then parent = i
+    Next i
+    If Abs(x - startX) + Abs(y - startY) >= 90 Then
+        width = PartTwips(x - startX)
+        height = PartTwips(y - startY)
+        If tool <> "Line" Then
+            If width < 0 Then left = left + width
+            If height < 0 Then top = top + height
+            width = Abs(width)
+            height = Abs(height)
+            If width < 15 Then width = 15
+            If height < 15 Then height = 15
+        End If
+    End If
+    left = left - Items(parent).AbsX
+    top = top - Items(parent).AbsY
+    If left < 0 Then left = 0
+    If top < 0 Then top = 0
+    AddPart tool, parent, left, top, width, height
+End Sub
+
+Private Sub AddPart(ByVal kind As String, ByVal parent As Long, ByVal x As Long, _
+                    ByVal y As Long, ByVal width As Long, ByVal height As Long)
+    Dim changed As String, id As Long
+    If ItemCount = 0 Then Exit Sub
+    id = NextItemIn(parent)
+    changed = AddLayoutItem(documentText, parent, kind, x, y, width, height)
+    If Len(changed) = 0 Then Exit Sub
+    picked = id
+    CommitLayout WithObjectLine(changed, LibraryOf(kind))
+    EditorStatus "Added " & Items(picked).Name & "."
+End Sub
+
+Private Sub palette_Chosen(ByVal Key As String)
+    If Key = "+" Then
+        If mnuComponents.Enabled Then mnuComponents_Click
+        Exit Sub
+    End If
+    tool = Key
+    If Len(tool) > 0 Then EditorTip "Draw the " & tool & " on the form, or click for the usual size."
+End Sub
+
+' A double click puts one of the usual size in the middle of the form, or of
+' the container that is selected.
+Private Sub palette_DoubleClicked(ByVal Key As String)
+    Dim width As Long, height As Long, parent As Long, x As Long, y As Long
+    If Len(Key) = 0 Or ItemCount = 0 Then Exit Sub
+    If Not PartSize(Key, width, height) Then Exit Sub
+    parent = ContainerOf(picked)
+    If parent < 0 Then parent = 0
+    x = ((Items(parent).W - width) \ 30) * 15
+    y = ((Items(parent).H - height) \ 30) * 15
+    If x < 0 Then x = 0
+    If y < 0 Then y = 0
+    AddPart Key, parent, x, y, 0, 0
+    palette.Selected = ""
+    tool = ""
+End Sub
+
+Private Sub palette_ContextMenu()
+    ChoosePanes
+End Sub
+
+Private Sub picLayout_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
+    If Index <> current Or Not designing Then Exit Sub
+    Select Case KeyCode
+    Case 27
+        drawing = False
+        palette.Selected = ""
+        tool = ""
+        layoutBox.MousePointer = 0
+        DrawLayout
+    Case 46: mnuDelete_Click
+    End Select
+End Sub
+
+Private Sub EraseItem()
+    Dim name As String, changed As String
+    name = Items(picked).Name
+    changed = WithoutLayoutItem(documentText, picked)
+    picked = 0
+    CommitLayout changed
+    EditorStatus "Deleted " & name & ". Undo Layout brings it back."
 End Sub
 
 ' A menu of the form's menu bar opens as when the program runs. Choosing an
@@ -3092,7 +3187,7 @@ Private Sub ShowClickProcedure(ByVal id As Long)
         documentText = documentText & ending & "Private " & head
         If Len(Items(id).Index) > 0 Then documentText = documentText & "Index As Integer"
         documentText = documentText & ")" & ending & "    " & ending & "End Sub" & ending
-        hasUndo = False
+        ForgetUndo
         source = WindowsLines(documentText)
         at = FindProcedure(source, head)
     End If
@@ -3124,167 +3219,22 @@ Private Function FindProcedure(ByVal source As String, ByVal head As String) As 
     Loop
 End Function
 
-' The properties of a window's frame and of a menu, which change at once.
-Private Sub ShowFrameProperties()
-    Dim names As Variant, i As Long, before As String
-    before = cboProperty.Text
-    Select Case LCase$(Items(picked).Kind)
-    Case "vb.form"
-        names = Array("BorderStyle", "ControlBox", "MaxButton", "MDIChild", "MinButton")
-    Case "vb.menu": names = Array("Checked", "Enabled", "Visible")
-    Case Else: names = Array("Enabled", "Visible")
-    End Select
-    settingFrame = True
-    cboProperty.Clear
-    For i = 0 To UBound(names)
-        cboProperty.AddItem names(i)
-        If names(i) = before Then cboProperty.ListIndex = i
-    Next i
-    If cboProperty.ListIndex < 0 Then cboProperty.ListIndex = 0
-    settingFrame = False
-    ShowFrameValue
-End Sub
-
-Private Function BorderNames() As Variant
-    BorderNames = Array("None", "Fixed Single", "Sizable", "Fixed Dialog", _
-                        "Fixed ToolWindow", "Sizable ToolWindow")
-End Function
-
-Private Sub ShowFrameValue()
-    Dim names As Variant, i As Long, value As Boolean
-    settingFrame = True
-    cboValue.Clear
-    If cboProperty.Text = "BorderStyle" Then
-        names = BorderNames()
-        For i = 0 To UBound(names)
-            cboValue.AddItem CStr(i) & " - " & names(i)
-        Next i
-        If Items(picked).BorderStyle >= 0 And Items(picked).BorderStyle <= 5 Then
-            cboValue.ListIndex = Items(picked).BorderStyle
-        End If
-    Else
-        cboValue.AddItem "True"
-        cboValue.AddItem "False"
-        Select Case cboProperty.Text
-        Case "ControlBox": value = Items(picked).ControlBox
-        Case "MaxButton": value = Items(picked).MaxButton
-        Case "MDIChild": value = Items(picked).MdiChild
-        Case "MinButton": value = Items(picked).MinButton
-        Case "Checked": value = Items(picked).MenuChecked
-        Case "Enabled": value = Not Items(picked).Disabled
-        Case "Visible": value = Not Items(picked).Hidden
-        End Select
-        cboValue.ListIndex = IIf(value, 0, 1)
-    End If
-    settingFrame = False
-End Sub
-
-Private Sub cboProperty_Click()
-    If Not settingFrame And ItemCount > 0 Then ShowFrameValue
-End Sub
-
-Private Function WithTruth(ByVal text As String, ByVal key As String, _
-                           ByVal value As Boolean) As String
-    If value Then
-        WithTruth = ChangeLayoutValue(text, picked, key, "-1", "True")
-    Else
-        WithTruth = ChangeLayoutValue(text, picked, key, "0", "False")
-    End If
-End Function
-
-Private Sub cboValue_Click()
-    Dim changed As String, names As Variant, border As Long
-    If settingFrame Or ItemCount = 0 Or cboValue.ListIndex < 0 Then Exit Sub
-    If cboProperty.Text = "BorderStyle" Then
-        border = cboValue.ListIndex
-        If border = Items(picked).BorderStyle Then Exit Sub
-        names = BorderNames()
-        changed = ChangeLayoutValue(documentText, picked, "BorderStyle", _
-                                    CStr(border), names(border))
-        ' As in VB6, only a sizable window has the buttons unless told so.
-        changed = WithTruth(changed, "MaxButton", border = 2)
-        changed = WithTruth(changed, "MinButton", border = 2)
-    Else
-        changed = WithTruth(documentText, cboProperty.Text, cboValue.ListIndex = 0)
-    End If
-    CommitLayout changed
-End Sub
-
-Private Function ValidTwips(ByVal text As String, ByVal minimum As Long) As Boolean
-    Dim value As Double
-    If Not IsNumeric(text) Then Exit Function
-    value = CDbl(text)
-    If value < minimum Or value > 32767 Then Exit Function
-    ValidTwips = value = Fix(value)
-End Function
-
-Private Sub cmdApply_Click()
-    Dim changed As String, width As String, height As String
-    If ItemCount = 0 Then Exit Sub
-    If txtX.Enabled Then
-        If Not ValidTwips(txtX.Text, -32768) Or Not ValidTwips(txtY.Text, -32768) Then
-            EditorStatus "Enter whole twips for Left and Top."
-            Exit Sub
-        End If
-    End If
-    If txtW.Enabled Then
-        width = Trim$(txtW.Text)
-        height = Trim$(txtH.Text)
-        If width <> CStr(Items(picked).W) And Not ValidTwips(width, 1) Or _
-           height <> CStr(Items(picked).H) And Not ValidTwips(height, 1) Then
-            EditorStatus "Width and Height must be positive whole twips."
-            Exit Sub
-        End If
-    End If
-    changed = documentText
-    If txtX.Enabled Then
-        If CLng(txtX.Text) <> Items(picked).X Then
-            changed = ChangeLayoutValue(changed, picked, "Left", CStr(CLng(txtX.Text)))
-        End If
-        If CLng(txtY.Text) <> Items(picked).Y Then
-            changed = ChangeLayoutValue(changed, picked, "Top", CStr(CLng(txtY.Text)))
-        End If
-    End If
-    If txtW.Enabled Then
-        width = CStr(CLng(width))
-        height = CStr(CLng(height))
-        If picked = 0 Then
-            changed = ResizeForm(changed, width, height)
-        Else
-            If width <> CStr(Items(picked).W) Then
-                changed = ChangeLayoutValue(changed, picked, "Width", width)
-            End If
-            If height <> CStr(Items(picked).H) Then
-                changed = ChangeLayoutValue(changed, picked, "Height", height)
-            End If
-        End If
-    End If
-    If txtCaption.Enabled And txtCaption.Text <> Items(picked).LabelText Then
-        changed = ChangeLayoutValue(changed, picked, Items(picked).LabelKey, _
-                  """" & Replace(txtCaption.Text, """", """""") & """")
-    End If
-    CommitLayout changed
-End Sub
-
-Private Sub cmdAdd_Click()
-    Dim changed As String
-    If ItemCount = 0 Then Exit Sub
-    changed = AddLayoutItem(documentText, picked, cboParts.Text)
-    If Len(changed) > 0 Then CommitLayout WithObjectLine(changed, LibraryOf(cboParts.Text))
-End Sub
-
 ' The toolbox: the controls of Visual Basic, then those of the libraries and
 ' the user controls of the project.
 Private Sub FillParts()
     Dim entries() As KeyEntry, n As Long, i As Long, name As Variant, before As String
-    Dim project As String, control As String
-    before = cboParts.Text
-    cboParts.Clear
-    For Each name In Array("CommandButton", "Label", "TextBox", "CheckBox", "OptionButton", _
-                           "Frame", "PictureBox", "ListBox", "ComboBox", "HScrollBar", _
-                           "VScrollBar", "DriveListBox", "DirListBox", "FileListBox", _
-                           "Image", "Shape", "Line", "Timer")
-        cboParts.AddItem name
+    Dim project As String, control As String, path As String, first As Boolean
+    before = tool
+    partCount = 0
+    ForgetClasses
+    palette.Clear
+    palette.AddGroup "Visual Basic"
+    palette.AddButton "", "Pointer", "tool:"
+    For Each name In Array("PictureBox", "Label", "TextBox", "Frame", "CommandButton", _
+                           "CheckBox", "OptionButton", "ComboBox", "ListBox", "HScrollBar", _
+                           "VScrollBar", "Timer", "DriveListBox", "DirListBox", _
+                           "FileListBox", "Shape", "Line", "Image")
+        KnowPart name, "", ""
     Next name
     If ExtensionOf(workspacePath) = "vbp" Then
         n = ReadKeyFile(workspacePath, entries)
@@ -3292,36 +3242,76 @@ Private Sub FillParts()
             If LCase$(entries(i).Key) = "name" Then project = Unquote(entries(i).Value)
         Next i
         For i = 0 To n - 1
-            Select Case LCase$(entries(i).Key)
-            Case "object"
+            If LCase$(entries(i).Key) = "object" Then
+                path = ControlFile(entries(i).Value, FolderOf(workspacePath))
+                first = True
                 For Each name In Split(ControlClasses(entries(i).Value, _
                                                       FolderOf(workspacePath)), " ")
-                    cboParts.AddItem name
+                    If first Then palette.AddGroup LibraryTitle(Split(name, ".")(0))
+                    first = False
+                    KnowPart name, entries(i).Value, path
                 Next name
-            Case "usercontrol"
-                control = ObjectName(ResolvePath(FolderOf(workspacePath), _
-                                                 Unquote(MemberFile(entries(i).Value))))
+            End If
+        Next i
+        first = True
+        For i = 0 To n - 1
+            If LCase$(entries(i).Key) = "usercontrol" Then
+                path = ResolvePath(FolderOf(workspacePath), _
+                                   Unquote(MemberFile(entries(i).Value)))
+                control = ObjectName(path)
                 If Len(control) > 0 And Len(project) > 0 Then
-                    cboParts.AddItem project & "." & control
+                    If first Then palette.AddGroup project
+                    first = False
+                    KnowPart project & "." & control, "", path
                 End If
-            End Select
+            End If
         Next i
     End If
-    cboParts.ListIndex = 0
-    For i = 0 To cboParts.ListCount - 1
-        If cboParts.List(i) = before Then cboParts.ListIndex = i
-    Next i
+    palette.AddGroup "More"
+    palette.AddCommand "+", "Add or remove control libraries (Ctrl+T)", "tool:+"
+    palette.SetEnabled "+", ExtensionOf(workspacePath) = "vbp"
+    palette.Selected = before
+    If palette.Selected <> before Then palette.Selected = ""
+    tool = palette.Selected
+    palette.Place 0, 330, paneToolbox.ScaleWidth, paneToolbox.ScaleHeight - 330
+End Sub
+
+Private Sub KnowPart(ByVal kind As String, ByVal library As String, ByVal source As String)
+    ReDim Preserve parts(0 To partCount)
+    parts(partCount).Kind = kind
+    parts(partCount).Library = library
+    parts(partCount).Source = source
+    partCount = partCount + 1
+    If ExtensionOf(source) <> "ctl" Then KnowToolIcon kind, source
+    palette.AddButton kind, Mid$(kind, InStr(kind, ".") + 1), "tool:" & kind
 End Sub
 
 ' What the project says about the library of a control of the toolbox.
 Private Function LibraryOf(ByVal kind As String) As String
-    Dim entries() As KeyEntry, n As Long, i As Long
-    If InStr(kind, ".") = 0 Or ExtensionOf(workspacePath) <> "vbp" Then Exit Function
-    n = ReadKeyFile(workspacePath, entries)
-    For i = 0 To n - 1
-        If LCase$(entries(i).Key) = "object" Then
-            If InStr(" " & ControlClasses(entries(i).Value, FolderOf(workspacePath)) & " ", _
-                     " " & kind & " ") > 0 Then LibraryOf = entries(i).Value
+    Dim i As Long
+    For i = 0 To partCount - 1
+        If LCase$(parts(i).Kind) = LCase$(kind) Then LibraryOf = parts(i).Library
+    Next i
+End Function
+
+' The file that describes a control: its library, or its source. A form without
+' its project names the libraries itself.
+Private Function SourceOf(ByVal kind As String) As String
+    Dim i As Long, lines() As String, value As String
+    If LCase$(Left$(kind, 3)) = "vb." Then Exit Function
+    For i = 0 To partCount - 1
+        If LCase$(parts(i).Kind) = LCase$(kind) Then SourceOf = parts(i).Source: Exit Function
+    Next i
+    lines = Split(Replace(documentText, vbCr, ""), vbLf)
+    For i = 0 To UBound(lines)
+        If LCase$(Left$(LTrim$(lines(i)), 6)) = "begin " Then Exit For
+        If LCase$(Left$(lines(i), 6)) = "object" Then
+            value = Replace(Trim$(Mid$(lines(i), InStr(lines(i), "=") + 1)), """", "")
+            If InStr(1, " " & ControlClasses(value, FolderOf(activePath)) & " ", _
+                     " " & kind & " ", vbTextCompare) > 0 Then
+                SourceOf = ControlFile(value, FolderOf(activePath))
+                Exit Function
+            End If
         End If
     Next i
 End Function
@@ -3733,7 +3723,7 @@ Private Sub ReloadOpenFiles()
                 If text <> savedText Then
                     savedText = text
                     documentText = text
-                    hasUndo = False
+                    ForgetUndo
                     If Not designing Then ShowSource
                     QueueLint activePath
                 End If
@@ -3876,19 +3866,11 @@ End Sub
 Private Sub CommitLayout(ByVal changed As String)
     If changed = documentText Then Exit Sub
     FollowDocument documentText, changed
-    undoText = documentText
-    hasUndo = True
+    undoLists(current).Add documentText
+    If undoLists(current).Count > 50 Then undoLists(current).Remove 1
     documentText = changed
     ShowView True
     EditorStatus "Layout changed. Save to write the form file."
-End Sub
-
-Private Sub cmdUndo_Click()
-    If Not hasUndo Then Exit Sub
-    FollowDocument documentText, undoText
-    documentText = undoText
-    hasUndo = False
-    ShowView True
 End Sub
 
 ' The compiler and debugger: the one chosen in Tools > Options, or the wfc.exe

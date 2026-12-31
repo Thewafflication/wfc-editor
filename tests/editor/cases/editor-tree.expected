@@ -1,18 +1,18 @@
 frmEditor.tvwFiles.tag = Several (Several.vbp) | Forms: SeveralForm (SeveralForm.frm) | Modules: SeveralMain (SeveralMain.bas) | Class Modules: Counter (Counter.cls)
 frmEditor.caption = Several - WFC Editor
-frmEditor.lblDocument.caption = 
+frmEditor.tag = 
 frmEditor.cmdUnlink.enabled = False
 frmEditor.mnuSave.enabled = False
-frmEditor.lblDocument.caption = 
+frmEditor.tag = 
 frmEditor.cmdUnlink.enabled = True
-frmEditor.lblDocument.caption = SeveralMain.bas
+frmEditor.tag = SeveralMain.bas
 frmEditor.txtSource(1).visible = True
-frmEditor.lblDocument.caption = SeveralForm.frm
+frmEditor.tag = SeveralForm.frm
 frmEditor.picLayout(2).visible = True
 frmEditor.picLayout(2).visible = False
 frmEditor.txtSource(2).visible = True
 frmEditor.picLayout(2).visible = True
-frmEditor.lblDocument.caption = SeveralMain.bas
+frmEditor.tag = SeveralMain.bas
 frmEditor.tvwFiles.tag = Several (Several.vbp) | Forms: SeveralForm (SeveralForm.frm) | Modules: SeveralMain (SeveralMain.bas)
 
 lines Several.vbp 5

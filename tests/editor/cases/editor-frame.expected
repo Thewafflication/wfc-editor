@@ -1,17 +1,16 @@
 frmEditor.picLayout(1).tag = 300 x 160, title, 3 menus
-frmEditor.cboProperty.text = BorderStyle
-frmEditor.cboValue.text = 2 - Sizable
-frmEditor.txtX.text = 120
-frmEditor.lstObjects.text = WindowForm
+frmEditor.picProperties.tag = BorderStyle=2 - Sizable [list]
+frmEditor.picProperties.tag = Left=120 [text]
+frmEditor.cboObjects.text = WindowForm Form
 frmEditor.caption = Window - WFC Editor
 frmEditor.picLayout(1).tag = 300 x 160, title, 3 menus
-frmEditor.cboValue.text = 3 - Fixed Dialog
+frmEditor.picProperties.tag = *BorderStyle=3 - Fixed Dialog [list]
 frmEditor.picLayout(1).tag = 300 x 160, title, 3 menus
-frmEditor.lblDocument.caption = WindowForm.frm *
-frmEditor.lstObjects.text = mnuView
-frmEditor.cboValue.text = True
+frmEditor.tag = WindowForm.frm *
+frmEditor.cboObjects.text = mnuView Menu
+frmEditor.picProperties.tag = Visible=True [list]
 frmEditor.picLayout(1).tag = 300 x 160, title, 2 menus
-frmEditor.lstObjects.text = mnuHelp
+frmEditor.cboObjects.text = mnuHelp Menu
 frmEditor.picLayout(1).tag = 300 x 160, title
 frmEditor.picLayout(1).tag = 300 x 160, title
 frmEditor.picLayout(1).tag = 300 x 160

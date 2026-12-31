@@ -6,7 +6,7 @@ wait 200
 get frmEditor.mnuStepInto enabled
 ui frmEditor.tvwFiles click f1
 dblclick frmEditor.tvwFiles
-get frmEditor.lblDocument caption
+get frmEditor tag
 let frmEditor.txtSource(1) selstart 101
 click frmEditor.mnuBreakpoint
 mousedown frmEditor.picTools 1 1890 195

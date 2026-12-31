@@ -2,10 +2,10 @@
 
 A Windows editor for Visual Basic 6 projects, written in Visual Basic 6 and
 compiled by [WFC](https://github.com/Thewafflication/wfc). It shows a project
-as a tree, opens its files in tabs that dock and float, designs forms, and
-runs, builds and debugs the project. It colors the source and checks it as you
-type, edits project files, `.frx` and `.res` files in dialogs, adds control
-libraries, and has a panel for Git.
+as a tree, opens its files in tabs that dock and float, designs forms with a
+toolbox and a list of all properties, and runs, builds and debugs the project.
+It colors the source and checks it as you type, edits project files, `.frx` and
+`.res` files in dialogs, adds control libraries, and has a panel for Git.
 
 ![WFC Editor](images/wfc-editor-design.png)
 

@@ -46,8 +46,8 @@ click frmEditor.mnuToolsPane
 wait 100
 get frmEditor.picTools visible
 get frmEditor.mnuToolsPane checked
-get frmEditor.lblWorkspace top
+get frmEditor.paneFiles top
 click frmEditor.mnuToolsPane
 get frmEditor.picTools visible
-get frmEditor.lblWorkspace top
+get frmEditor.paneFiles top
 contains ../settings.ini |standard/0/top,0,top,

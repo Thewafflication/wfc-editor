@@ -1,0 +1,67 @@
+project Parts.vbp
+setting [Test]
+setting Registry=0
+setting Pick=@WORK@\Knobs.ocx
+# The toolbox draws controls on the form, and has those of the libraries of the
+# project. Knobs.ocx is a type library only: the properties come from there.
+let frmEditor width 15800
+let frmEditor height 12000
+wait 200
+get frmEditor.paneToolbox visible
+ui frmEditor.tvwFiles click f1
+dblclick frmEditor.tvwFiles
+get frmEditor.paneToolbox visible
+# A label, drawn from corner to corner.
+mousedown frmEditor.picToolbox 1 1000 500
+get frmEditor.picToolbox tag
+mousedown frmEditor.picLayout(1) 1 1000 2000
+mousemove frmEditor.picLayout(1) 1 1500 2200
+mouseup frmEditor.picLayout(1) 1 2500 2500
+get frmEditor.picToolbox tag
+get frmEditor.cboObjects text
+type frmEditor.picProperties width
+get frmEditor.picProperties tag
+type frmEditor.picProperties height
+get frmEditor.picProperties tag
+# Esc puts the tool away, and a click then selects.
+mousedown frmEditor.picToolbox 1 1000 500
+type frmEditor.picLayout(1) @ESC@
+get frmEditor.picToolbox tag
+# One in the picture box belongs to it.
+select frmEditor.cboObjects 1
+mousedown frmEditor.picToolbox 1 200 900
+get frmEditor.picToolbox tag
+dblclick frmEditor.picToolbox
+get frmEditor.cboObjects text
+# Delete it, and have it back.
+click frmEditor.mnuDelete
+get frmEditor.cboObjects listcount
+click frmEditor.mnuUndo
+get frmEditor.cboObjects listcount
+# A library from a file.
+click frmEditor.mnuComponents
+click frmComponents.cmdBrowse
+get frmComponents.lblAbout caption
+click frmComponents.cmdClose
+mousedown frmEditor.picToolbox 1 200 3375
+get frmEditor.picToolbox tag
+mousedown frmEditor.picLayout(1) 1 3200 1800
+mouseup frmEditor.picLayout(1) 1 4200 2700
+get frmEditor.cboObjects text
+type frmEditor.picProperties shape
+get frmEditor.picProperties tag
+select frmEditor.cboProperty 2
+get frmEditor.picProperties tag
+type frmEditor.picProperties turns
+get frmEditor.picProperties tag
+type frmEditor.picProperties ink
+get frmEditor.picProperties tag
+type frmEditor.picProperties face
+get frmEditor.picProperties tag
+type frmEditor.picProperties locked
+get frmEditor.picProperties tag
+click frmEditor.mnuSave
+contains PartsForm.frm Begin VB.Label Label1
+contains PartsForm.frm Begin KnobsLib.Knob Knob1
+contains PartsForm.frm Object = "{6E1B3C10-9D44-4B0E-8A55-3F2C7D10A001}#1.0#0"; "Knobs.ocx"
+contains Parts.vbp Object={6E1B3C10-9D44-4B0E-8A55-3F2C7D10A001}#1.0#0; Knobs.ocx

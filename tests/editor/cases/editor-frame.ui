@@ -7,49 +7,54 @@ wait 200
 ui frmEditor.tvwFiles click f1
 dblclick frmEditor.tvwFiles
 get frmEditor.picLayout(1) tag
-get frmEditor.cboProperty text
-get frmEditor.cboValue text
+type frmEditor.picProperties borderstyle
+get frmEditor.picProperties tag
 # The buttons of the title bar only select the form.
-select frmEditor.lstObjects 2
-get frmEditor.txtX text
+select frmEditor.cboObjects 2
+type frmEditor.picProperties left
+get frmEditor.picProperties tag
 mousedown frmEditor.picLayout(1) 1 4400 420
 mouseup frmEditor.picLayout(1) 1 4400 420
-get frmEditor.lstObjects text
+get frmEditor.cboObjects text
 get frmEditor caption
 # Each border style. A menu bar needs a title bar.
-select frmEditor.cboValue 0
+type frmEditor.picProperties borderstyle
+select frmEditor.cboProperty 0
 get frmEditor.picLayout(1) tag
-select frmEditor.cboValue 1
-select frmEditor.cboValue 5
-select frmEditor.cboValue 4
-select frmEditor.cboValue 3
-get frmEditor.cboValue text
+select frmEditor.cboProperty 1
+select frmEditor.cboProperty 5
+select frmEditor.cboProperty 4
+select frmEditor.cboProperty 3
+get frmEditor.picProperties tag
 get frmEditor.picLayout(1) tag
-get frmEditor.lblDocument caption
+get frmEditor tag
 # Hidden menus leave the bar, and with them the bar itself.
-select frmEditor.lstObjects 10
-get frmEditor.lstObjects text
-select frmEditor.cboProperty 2
-get frmEditor.cboValue text
-select frmEditor.cboValue 1
+select frmEditor.cboObjects 10
+get frmEditor.cboObjects text
+type frmEditor.picProperties visible
+get frmEditor.picProperties tag
+select frmEditor.cboProperty 1
 get frmEditor.picLayout(1) tag
-select frmEditor.lstObjects 3
-select frmEditor.cboValue 1
-select frmEditor.lstObjects 13
-get frmEditor.lstObjects text
-select frmEditor.cboValue 1
+select frmEditor.cboObjects 3
+type frmEditor.picProperties visible
+select frmEditor.cboProperty 1
+select frmEditor.cboObjects 13
+get frmEditor.cboObjects text
+type frmEditor.picProperties visible
+select frmEditor.cboProperty 1
 get frmEditor.picLayout(1) tag
 # Without a control box and a caption there is no title bar, without a border
 # no frame.
-select frmEditor.lstObjects 0
+select frmEditor.cboObjects 0
+type frmEditor.picProperties controlbox
 select frmEditor.cboProperty 1
-select frmEditor.cboValue 1
 get frmEditor.picLayout(1) tag
-set frmEditor.txtCaption 
-click frmEditor.cmdApply
+type frmEditor.picProperties caption
+let frmEditor.txtProperty text 
+type frmEditor.txtProperty @ENTER@
 get frmEditor.picLayout(1) tag
+type frmEditor.picProperties borderstyle
 select frmEditor.cboProperty 0
-select frmEditor.cboValue 0
 get frmEditor.picLayout(1) tag
 click frmEditor.mnuSave
 contains WindowForm.frm    BorderStyle     =   0  'None

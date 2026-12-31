@@ -1,5 +1,5 @@
 frmEditor.mnuStepInto.enabled = False
-frmEditor.lblDocument.caption = Steps.bas
+frmEditor.tag = Steps.bas
 frmEditor.caption = Steps - WFC Editor [break]
 frmEditor.mnuRun.enabled = False
 frmEditor.mnuBuild.enabled = False
@@ -52,4 +52,3 @@ Paused at Steps.bas:8.
 total 6 
 [Program exited normally]
 Steps.vbp ended.
-

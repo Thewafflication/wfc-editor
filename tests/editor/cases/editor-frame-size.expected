@@ -1,9 +1,9 @@
-frmEditor.txtW.text = 5100
-frmEditor.txtH.text = 2400
+frmEditor.picProperties.tag = ClientWidth=5100 [text]
+frmEditor.picProperties.tag = ClientHeight=2400 [text]
 frmEditor.picLayout(1).tag = 340 x 160, title, 3 menus
-frmEditor.txtW.text = 4500
+frmEditor.picProperties.tag = ClientWidth=4500 [text]
 frmEditor.picLayout(1).tag = 310 x 170, title, 3 menus
-frmEditor.txtW.text = 4500
+frmEditor.picProperties.tag = ClientWidth=4500 [text]
 frmEditor.picLayout(1).tag = 300 x 200, title, 3 menus
 
 contains WindowForm.frm    ClientWidth     =   4500

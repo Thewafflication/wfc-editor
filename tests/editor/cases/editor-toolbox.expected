@@ -1,0 +1,26 @@
+frmEditor.paneToolbox.visible = False
+frmEditor.paneToolbox.visible = True
+frmEditor.picToolbox.tag = Label
+frmEditor.picToolbox.tag = 
+frmEditor.cboObjects.text = Label1 Label
+frmEditor.picProperties.tag = Width=1500 [text]
+frmEditor.picProperties.tag = Height=495 [text]
+frmEditor.picToolbox.tag = 
+frmEditor.picToolbox.tag = TextBox
+frmEditor.cboObjects.text = TextBox1 TextBox
+frmEditor.cboObjects.listcount = 4
+frmEditor.cboObjects.listcount = 5
+frmComponents.lblAbout.caption = Added Object={6E1B3C10-9D44-4B0E-8A55-3F2C7D10A001}#1.0#0; Knobs.ocx
+frmEditor.picToolbox.tag = KnobsLib.Knob
+frmEditor.cboObjects.text = Knob1 Knob
+frmEditor.picProperties.tag = Shape= [list]
+frmEditor.picProperties.tag = Shape=5 - knbStar [list]
+frmEditor.picProperties.tag = Turns= [text]
+frmEditor.picProperties.tag = Ink= [textmore]
+frmEditor.picProperties.tag = Face=MS Sans Serif [more]
+frmEditor.picProperties.tag = Locked= [list]
+
+contains PartsForm.frm Begin VB.Label Label1
+contains PartsForm.frm Begin KnobsLib.Knob Knob1
+contains PartsForm.frm Object = "{6E1B3C10-9D44-4B0E-8A55-3F2C7D10A001}#1.0#0"
+contains Parts.vbp Object={6E1B3C10-9D44-4B0E-8A55-3F2C7D10A001}#1.0#0

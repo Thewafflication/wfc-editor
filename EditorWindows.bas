@@ -134,13 +134,14 @@ End Function
 Public Function PaneContextMenu(ByVal window As Long, ByVal tools As Boolean, _
     ByVal files As Boolean, ByVal properties As Boolean, ByVal console As Boolean, _
     ByVal watches As Boolean, ByVal problems As Boolean, ByVal git As Boolean, _
-    ByVal useGit As Boolean) As Long
+    ByVal useGit As Boolean, ByVal toolbox As Boolean) As Long
     Dim menu As Long, position As WinPoint
     If GetCursorPos(position) = 0 Then Exit Function
     menu = CreatePopupMenu()
     If menu = 0 Then Exit Function
     Call AppendMenu(menu, IIf(tools, 8, 0), 1, "&Toolbar")
     Call AppendMenu(menu, IIf(files, 8, 0), 2, "&Project Files")
+    Call AppendMenu(menu, IIf(toolbox, 8, 0), 8, "Toolbo&x")
     Call AppendMenu(menu, IIf(properties, 8, 0), 3, "&Properties")
     Call AppendMenu(menu, IIf(console, 8, 0), 4, "&Console")
     Call AppendMenu(menu, IIf(watches, 8, 0), 5, "&Watches")
@@ -304,15 +305,19 @@ End Function
 ' A font `size` pixels high for GDI; the caller deletes it. `quality` is 4 for
 ' smooth edges, 5 for ClearType.
 Public Function EditorFont(ByVal face As String, ByVal size As Long, _
-                           ByVal quality As Long) As Long
+                           ByVal quality As Long, Optional ByVal weight As Long = 400, _
+                           Optional ByVal italic As Boolean = False, _
+                           Optional ByVal underline As Boolean = False) As Long
     ' A LOGFONT: height at 0, weight at 16, character set, quality, name.
     Dim request(0 To 59) As Byte, i As Long
     request(0) = (-size) And 255
     request(1) = ((-size) And &HFF00&) \ 256
     request(2) = 255
     request(3) = 255
-    request(16) = 400 And 255
-    request(17) = 400 \ 256
+    request(16) = weight And 255
+    request(17) = weight \ 256
+    If italic Then request(20) = 1
+    If underline Then request(21) = 1
     request(23) = 1
     request(26) = quality
     For i = 1 To Len(face)

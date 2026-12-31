@@ -20,6 +20,8 @@ Private Declare Function ExpandEnvironmentStrings Lib "kernel32" _
     ByVal text As String, ByVal result As String, ByVal size As Long) As Long
 
 Private Const ClassesRoot As Long = &H80000000
+' WFC's own gauge.
+Private Const GaugeLibrary As String = "{7A080CC8-26E2-101B-AEBD-04021C009402}"
 
 Public Type ComponentInfo
     Guid As String          ' of its type library, in upper case
@@ -53,11 +55,12 @@ Private Sub AddComponent(ByVal guid As String, ByVal version As String, ByVal na
     Components(ComponentCount).Name = name
     Components(ComponentCount).File = file
     Components(ComponentCount).Controls = controls
-    Components(ComponentCount).Works = Len(KnownClasses(guid)) > 0 Or Not controls
+    Components(ComponentCount).Works = Not controls Or _
+        (Len(KnownClasses(guid)) > 0 And guid <> GaugeLibrary)
     ComponentCount = ComponentCount + 1
 End Sub
 
-' The controls of the libraries that WFC runs by itself.
+' The controls of the libraries that WFC brings.
 Private Function KnownClasses(ByVal guid As String) As String
     Select Case UCase$(guid)
     Case "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}"
@@ -71,7 +74,41 @@ Private Function KnownClasses(ByVal guid As String) As String
         KnownClasses = "MSComDlg.CommonDialog"
     Case "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}"
         KnownClasses = "MSWinsockLib.Winsock"
+    Case GaugeLibrary
+        KnownClasses = "GaugeLib.Gauge"
     End Select
+End Function
+
+' The file of a control library that is installed with WFC (lib\wfc<name>\
+' <version>\<architecture>) or beside it; "" when there is none.
+Private Function OwnLibrary(ByVal name As String) As String
+    Dim root As Variant, folder As String, version As String, machine As Variant
+    ' (The tests want the same answer on every PC.)
+    If EditorNumber("Test", "Registry", 1) = 0 Then Exit Function
+    folder = FolderOf(EditorExecutable())
+    If FileExists(folder & name & ".ocx") Then OwnLibrary = folder & name & ".ocx": Exit Function
+    On Error GoTo Missing
+    For Each root In Array(folder & "lib\wfc", folder & "..\lib\wfc")
+        version = Dir$(root & name & "\*", vbDirectory)
+        Do While Len(version) > 0
+            For Each machine In Array("x86", "x64", "arm64")
+                folder = root & name & "\" & version & "\" & machine & "\" & name & ".ocx"
+                If Left$(version, 1) <> "." And FileExists(folder) Then OwnLibrary = folder
+            Next machine
+            version = Dir$
+        Loop
+        If Len(OwnLibrary) > 0 Then OwnLibrary = NormalPath(OwnLibrary): Exit Function
+    Next root
+Missing:
+End Function
+
+' Where Windows says the toolbox picture of a class is: `file, number`.
+Public Function ToolboxBitmapOf(ByVal classId As String) As String
+    If Len(classId) = 0 Or EditorNumber("Test", "Registry", 1) = 0 Then Exit Function
+    ToolboxBitmapOf = ClassText("CLSID\" & classId & "\ToolboxBitmap32", &H200)
+    If Len(ToolboxBitmapOf) = 0 Then
+        ToolboxBitmapOf = ClassText("CLSID\" & classId & "\ToolboxBitmap32", &H100)
+    End If
 End Function
 
 ' Fills Components with the control libraries of the PC, or with every other
@@ -87,6 +124,7 @@ Public Sub FindComponents(ByVal controls As Boolean)
             "Microsoft Common Dialog Control 6.0", "", True
         AddComponent "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}", "1.0", _
             "Microsoft Winsock Control 6.0", "", True
+        AddComponent GaugeLibrary, "1.0", "WFC Gauge Control", OwnLibrary("gauge32"), True
         ' (The tests want the same list on every PC.)
         If EditorNumber("Test", "Registry", 1) <> 0 Then
             FindControlLibraries &H200
@@ -243,6 +281,7 @@ Public Function ComponentEntry(item As ComponentInfo) As String
         Case "{86CF1D34-0C5F-11D2-A9FC-0000F8754DA1}": file = "MSCOMCT2.OCX"
         Case "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}": file = "COMDLG32.OCX"
         Case "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}": file = "MSWINSCK.OCX"
+        Case GaugeLibrary: file = "GAUGE32.OCX"
         End Select
     End If
     If item.Controls Then
@@ -256,22 +295,48 @@ End Function
 ' The controls of the library in an Object= line, as `Library.Control` with
 ' blanks between them. A file beside the project is looked at first.
 Public Function ControlClasses(ByVal value As String, ByVal folder As String) As String
-    Dim guid As String, version As String, parts() As String, path As String
-    Dim at As Long
+    Dim path As String, at As Long
     at = InStr(value, "}")
     If Left$(value, 1) <> "{" Or at = 0 Then Exit Function
-    guid = UCase$(Left$(value, at))
-    ControlClasses = KnownClasses(guid)
+    ControlClasses = KnownClasses(Left$(value, at))
     If Len(ControlClasses) > 0 Then Exit Function
+    path = ControlFile(value, folder)
+    If Len(path) > 0 Then ControlClasses = ReadControlClasses(path)
+End Function
+
+' The file of the library in an Object= line, or "".
+Public Function ControlFile(ByVal value As String, ByVal folder As String) As String
+    Dim guid As String, version As String, parts() As String, path As String
+    guid = UCase$(Left$(value, InStr(value, "}")))
     parts = Split(value, "#")
     If UBound(parts) < 1 Then Exit Function
     version = parts(1)
     If InStr(value, ";") > 0 Then
         path = ResolvePath(folder, Unquote(Trim$(Mid$(value, InStr(value, ";") + 1))))
     End If
-    If Not FileExists(path) Then path = LibraryFile(guid, version, &H200)
-    If Len(path) = 0 Then path = LibraryFile(guid, version, &H100)
-    If Len(path) > 0 Then ControlClasses = ReadControlClasses(path)
+    If Not FileExists(path) Then
+        path = ""
+        If guid = GaugeLibrary Then path = OwnLibrary("gauge32")
+    End If
+    ' (The tests want the same answer on every PC; a library that only the
+    ' registry knows is not one of theirs.)
+    If Len(path) = 0 And EditorNumber("Test", "Registry", 1) <> 0 Then
+        path = LibraryFile(guid, version, &H200)
+        If Len(path) = 0 Then path = LibraryFile(guid, version, &H100)
+    End If
+    ControlFile = path
+End Function
+
+' What a library is called over its buttons in the toolbox.
+Public Function LibraryTitle(ByVal name As String) As String
+    Select Case LCase$(name)
+    Case "mscomctllib": LibraryTitle = "Common Controls"
+    Case "mscomctl2": LibraryTitle = "Common Controls-2"
+    Case "mscomdlg": LibraryTitle = "Common Dialog"
+    Case "mswinsocklib": LibraryTitle = "Winsock"
+    Case "gaugelib": LibraryTitle = "WFC Gauge"
+    Case Else: LibraryTitle = name
+    End Select
 End Function
 
 ' How big a new control is, in twips; 0 by 0 for one that is not seen when the
