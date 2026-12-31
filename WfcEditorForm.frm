@@ -1532,6 +1532,7 @@ End Sub
 
 Private Sub SyncCommands()
     Dim i As Long
+    ListOpenFiles
     mnuSave.Enabled = Len(activePath) > 0
     mnuSaveAll.Enabled = mnuSave.Enabled
     mnuClose.Enabled = mnuSave.Enabled
@@ -2393,20 +2394,30 @@ Private Sub mnuNextDocument_Click()
     FocusDocument
 End Sub
 
-' The Window menu lists the open files.
-Private Sub mnuWindow_Click()
-    Dim i As Long, last As Long, title As String
+' The Window menu lists the open files. Its items come and go here, as files
+' open and close: a menu's own Click may not load, show or hide them (388).
+Private Sub ListOpenFiles()
+    Dim i As Long, last As Long
     last = mnuDocument.UBound
     For i = 1 To documentCount
         If i > last Then Load mnuDocument(i)
         mnuDocument(i).Visible = IsOpen(i)
-        If IsOpen(i) Then
-            title = docks.TitleOf(DocumentKey(i))
-            mnuDocument(i).Caption = Replace(title, "&", "&&")
-            mnuDocument(i).Checked = i = current
-        End If
     Next i
     mnuDocumentSeparator.Visible = current > 0
+End Sub
+
+' Their names and the mark of the current one, as the menu opens.
+Private Sub mnuWindow_Click()
+    Dim i As Long, title As String
+    For i = 1 To mnuDocument.UBound
+        If i <= documentCount Then
+            If IsOpen(i) Then
+                title = docks.TitleOf(DocumentKey(i))
+                mnuDocument(i).Caption = Replace(title, "&", "&&")
+                mnuDocument(i).Checked = i = current
+            End If
+        End If
+    Next i
 End Sub
 
 Private Sub mnuDocument_Click(Index As Integer)

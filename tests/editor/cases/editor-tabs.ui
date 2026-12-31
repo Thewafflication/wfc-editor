@@ -59,6 +59,10 @@ click frmEditor.mnuClose
 wait 100
 get frmEditor.lblDocument caption
 get frmEditor.paneDocument3 visible
+# The Window menu follows: its own Click may not hide the closed file's item.
+click frmEditor.mnuWindow
+get frmEditor.mnuDocument(1) visible
+get frmEditor.mnuDocument(3) visible
 # Save All saves every open file.
 let frmEditor.txtSource(1) text VERSION 5.00
 let frmEditor.txtSource(2) text ' saved
@@ -78,5 +82,8 @@ wait 100
 get frmEditor.lblDocument caption
 get frmEditor.mnuClose enabled
 get frmEditor.cmdDesign enabled
+click frmEditor.mnuWindow
+get frmEditor.mnuDocument(1) visible
+get frmEditor.mnuDocumentSeparator visible
 contains Counter.cls Public Property Get Total
 contains SeveralMain.bas ' saved

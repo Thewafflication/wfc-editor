@@ -22,12 +22,16 @@ frmEditor.paneDocument3.left = 2940
 frmEditor.lblDocument.caption = Counter.cls *
 frmEditor.lblDocument.caption = SeveralMain.bas
 frmEditor.paneDocument3.visible = False
+frmEditor.mnuDocument(1).visible = True
+frmEditor.mnuDocument(3).visible = False
 frmEditor.lblDocument.caption = SeveralMain.bas
 frmEditor.lblDocument.caption = Counter.cls
 frmEditor.lblDocument.caption = SeveralMain.bas
 frmEditor.lblDocument.caption = 
 frmEditor.mnuClose.enabled = False
 frmEditor.cmdDesign.enabled = False
+frmEditor.mnuDocument(1).visible = False
+frmEditor.mnuDocumentSeparator.visible = False
 
 contains Counter.cls Public Property Get Total
 contains SeveralMain.bas ' saved
