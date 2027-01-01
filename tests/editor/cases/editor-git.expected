@@ -1,7 +1,7 @@
 frmEditor.mnuGitPane.enabled = True
 frmEditor.lvwGit.tag = no repository
 frmEditor.cmdGitCommit.enabled = False
-frmEditor.lvwGit.tag = 28 changed
+frmEditor.lvwGit.tag = 29 changed
 frmEditor.cboGitBranch.text = main
 frmEditor.cmdGitUnstage.enabled = True
 frmEditor.txtGitMessage.text = 
