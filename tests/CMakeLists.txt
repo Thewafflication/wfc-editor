@@ -66,6 +66,8 @@ if(WIN32)
     add_test(
       NAME TC-EDITOR-${editor_name}
       COMMAND
+        "${CMAKE_COMMAND}" -E env "WFC_PROGRAM=$<TARGET_FILE:wfc>"
+        "WFC_EDITOR_WORK=${CMAKE_BINARY_DIR}/editor work/${editor_name}/My Apps"
         "${CMAKE_COMMAND}" "-DWFC=$<TARGET_FILE:wfc>"
         "-DEDITOR=${CMAKE_CURRENT_SOURCE_DIR}/../wfceditor.vbp"
         "-DCASE=${editor_case}"

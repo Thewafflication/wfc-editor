@@ -1,0 +1,38 @@
+project Steps.vbp
+helper Server.bas
+# Debug > On Another Machine: the program runs in a debug server (Server.bas
+# starts it, on the loopback address), and breakpoints, steps, commands and End
+# work as with a program of this machine.
+wait 4000
+get frmEditor.mnuRemote checked
+click frmEditor.mnuRemote
+get frmRemote.chkRemote value
+get frmRemote.txtAddress enabled
+click frmRemote.chkRemote
+get frmRemote.txtAddress enabled
+get frmRemote.cmdOK enabled
+let frmRemote.txtSend text build
+click frmRemote.cmdOK
+wait 100
+get frmEditor.mnuRemote checked
+ui frmEditor.tvwFiles click f1
+dblclick frmEditor.tvwFiles
+let frmEditor.txtSource(1) selstart 101
+click frmEditor.mnuBreakpoint
+click frmEditor.mnuDebug
+waitfor frmEditor caption Steps - WFC Editor [break]
+get frmEditor caption
+get frmEditor.mnuRemote enabled
+get frmEditor.txtSource(1) seltext
+click frmEditor.mnuStepOver
+waitfor frmEditor.txtSource(1) selstart 128
+waitfor frmEditor caption Steps - WFC Editor [break]
+get frmEditor.txtSource(1) seltext
+click frmEditor.mnuDebugEnd
+waitfor frmEditor caption Steps - WFC Editor
+get frmEditor caption
+get frmEditor.mnuRemote enabled
+exists served.txt
+contains ../settings.ini On=1
+contains ../settings.ini build
+ended --listen 0 --once

@@ -6,6 +6,7 @@ Form=EditorOptions.frm
 Form=EditorProject.frm
 Form=EditorComponents.frm
 Form=EditorRecords.frm
+Form=EditorRemote.frm
 Form=EditorText.frm
 Form=EditorValue.frm
 Form=..\wfc-ui\WfcDockFloat.frm

@@ -225,6 +225,17 @@ the front with the line selected.
 the program. **Show Next Statement** goes back to the line where the program
 stands. The source is read-only until the program ends.
 
+**Debug → On Another Machine…** makes **Start** run the program on another
+machine, whatever its processor. That machine runs `wfc debug --listen 4711`
+(WFC 0.9.22 or later), which accepts connections from itself only: reach it
+through an SSH tunnel (`ssh -N -L 4711:127.0.0.1:4711 user@machine`) and leave
+the address at `127.0.0.1:4711`. A server on any other address asks for a
+token, and the connection to it is not encrypted. The project's files are sent
+each time; name the files and folders the program reads besides. Its windows
+open on the other machine. Breakpoints, stepping, watches, the command line,
+and **End** work as with a program on this one. **Run** and **Build** stay
+here.
+
 Double-click a line number to set a breakpoint on that line, or to clear it.
 A red dot marks it, and a yellow arrow marks the line where the program
 stands. **Toggle Breakpoint** (F9) does the same for the line of the caret,

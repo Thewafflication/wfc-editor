@@ -807,6 +807,12 @@ Begin VB.Form frmEditor
       Begin VB.Menu mnuShowNext
          Caption         =   "Show Ne&xt Statement"
       End
+      Begin VB.Menu mnuRemoteSeparator
+         Caption         =   "-"
+      End
+      Begin VB.Menu mnuRemote
+         Caption         =   "On Another &Machine..."
+      End
    End
    Begin VB.Menu mnuTools
       Caption         =   "&Tools"
@@ -1442,6 +1448,8 @@ Private Sub SyncCommands()
     mnuClearBreakpoints.Enabled = BreakpointCount() > 0
     mnuRunToCursor.Enabled = mnuBreakpoint.Enabled And mnuDebug.Enabled
     mnuShowNext.Enabled = debugPaused
+    mnuRemote.Enabled = Len(toolMode) = 0
+    mnuRemote.Checked = DebugsRemotely()
     mnuQuickWatch.Enabled = debugPaused
     SyncWatchCommands
     mnuLineNumbers.Checked = lineNumbers
@@ -3890,6 +3898,49 @@ Private Sub mnuOptions_Click()
     Unload frmOptions
 End Sub
 
+Private Sub mnuRemote_Click()
+    If Len(toolMode) > 0 Then Exit Sub
+    Load frmRemote
+    frmRemote.ShowFor runTarget
+    frmRemote.Show vbModal, Me
+    If frmRemote.Accepted Then
+        If DebugsRemotely() Then
+            EditorStatus "Debug starts programs on " & EditorSetting("Remote", "Address", "") & "."
+        Else
+            EditorStatus "Debug starts programs on this machine."
+        End If
+    End If
+    Unload frmRemote
+    SyncCommands
+End Sub
+
+Private Function DebugsRemotely() As Boolean
+    DebugsRemotely = EditorNumber("Remote", "On", 0) = 1 And _
+                     Len(EditorSetting("Remote", "Address", "")) > 0
+End Function
+
+' What wfc gets to debug the project: here, or on the machine that Debug > On
+' Another Machine names. The debugger's commands and answers are the same.
+Private Function DebugArguments() As String
+    Dim token As String, parts() As String, i As Long
+    If Not DebugsRemotely() Then
+        DebugArguments = Arg(runTarget) & " --interpret --debug --gui"
+        Exit Function
+    End If
+    DebugArguments = "debug --connect " & Arg(EditorSetting("Remote", "Address", "")) & " --gui"
+    token = EditorSetting("Remote", "Token", "")
+    If Len(token) > 0 Then DebugArguments = DebugArguments & " --token-file " & Arg(token)
+    parts = Split(EditorSetting("RemoteFiles", LCase$(runTarget), ""), ";")
+    For i = LBound(parts) To UBound(parts)
+        If Len(Trim$(parts(i))) > 0 Then
+            ' (A backslash before the closing quote would quote that.)
+            If Right$(Trim$(parts(i)), 1) = "\" Then parts(i) = Left$(Trim$(parts(i)), Len(Trim$(parts(i))) - 1)
+            DebugArguments = DebugArguments & " --send " & Arg(Trim$(parts(i)))
+        End If
+    Next i
+    DebugArguments = DebugArguments & " " & Arg(runTarget)
+End Function
+
 Private Function Arg(ByVal value As String) As String
     Arg = """" & value & """"
 End Function
@@ -3979,11 +4030,16 @@ Private Sub DebugProject()
         Exit Sub
     End If
     If Len(runTarget) = 0 Or Len(toolMode) > 0 Then runToLine = "": Exit Sub
-    If Not StartTool("debug", Arg(runTarget) & " --interpret --debug --gui") Then
+    If Not StartTool("debug", DebugArguments()) Then
         runToLine = ""
         Exit Sub
     End If
-    EditorStatus "Debugging " & FileTitle(runTarget) & "..."
+    If DebugsRemotely() Then
+        EditorStatus "Debugging " & FileTitle(runTarget) & " on " & _
+                     EditorSetting("Remote", "Address", "") & "..."
+    Else
+        EditorStatus "Debugging " & FileTitle(runTarget) & "..."
+    End If
     SendBreakpoints
     If Len(runToLine) > 0 Then SendDebugger "tbreak " & runToLine
     runToLine = ""

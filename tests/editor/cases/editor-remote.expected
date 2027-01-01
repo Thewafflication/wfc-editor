@@ -1,0 +1,17 @@
+frmEditor.mnuRemote.checked = False
+frmRemote.chkRemote.value = 0
+frmRemote.txtAddress.enabled = False
+frmRemote.txtAddress.enabled = True
+frmRemote.cmdOK.enabled = True
+frmEditor.mnuRemote.checked = True
+frmEditor.caption = Steps - WFC Editor [break]
+frmEditor.mnuRemote.enabled = False
+frmEditor.txtSource(1).seltext = total = total + i
+frmEditor.txtSource(1).seltext = Next i
+frmEditor.caption = Steps - WFC Editor
+frmEditor.mnuRemote.enabled = True
+
+exists served.txt
+contains ../settings.ini On=1
+contains ../settings.ini build
+ended --listen 0 --once
