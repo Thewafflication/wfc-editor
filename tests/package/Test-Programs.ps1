@@ -16,6 +16,8 @@ $ErrorActionPreference = 'Stop'
 $tests = "$(Split-Path $PSScriptRoot)/vb6proj"
 if (Test-Path $Work) { Remove-Item -Recurse -Force $Work }
 $null = New-Item -ItemType Directory -Force $Work
+# (A backslash in a .steps case would quote the letter after it.)
+$forward = $Work -replace '\\', '/'
 $script:failed = 0
 function Write-Result([string]$Name, [bool]$Good) {
     if (-not $Good) { $script:failed++ }
@@ -30,7 +32,7 @@ foreach ($case in $cases) {
     cmake "-DPROGRAM=$Folder\$($case[0]).exe" "-DFIXTURES=$tests/fixtures" `
         "-DCASE=$($case[1])" `
         "-DEXPECTED=$([IO.Path]::ChangeExtension($case[1], 'expected'))" `
-        "-DSCRATCH=$Work/$name" -P "$tests/run_vb6proj_case.cmake" | Out-Host
+        "-DSCRATCH=$forward/$name" -P "$tests/run_vb6proj_case.cmake" | Out-Host
     Write-Result "$($case[0]) $name" ($LASTEXITCODE -eq 0)
 }
 
