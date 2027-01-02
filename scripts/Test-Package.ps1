@@ -73,7 +73,8 @@ function Invoke-Wpm {
 # What only WFC's package may change: paths, the Start menu, the file types
 # and the list of apps.
 function Get-Surroundings {
-    $state = foreach ($target in 'User', 'Machine') {
+    $state = @()
+    $state += foreach ($target in 'User', 'Machine') {
         [Environment]::GetEnvironmentVariable('Path', $target)
         [Environment]::GetEnvironmentVariable('WFC_HOME', $target)
     }
@@ -87,7 +88,8 @@ function Get-Surroundings {
     $state += foreach ($hive in 'HKCU:', 'HKLM:') {
         foreach ($type in '.vbp', '.frm', '.bas', '.cls') {
             $key = "$hive\Software\Classes\$type"
-            "$key $((Get-Item $key -ErrorAction Ignore).GetValue(''))"
+            $item = Get-Item $key -ErrorAction Ignore
+            "$key $(if ($item) { $item.GetValue('') })"
         }
         $apps = "$hive\Software\Microsoft\Windows\CurrentVersion\Uninstall"
         (Get-ChildItem $apps -ErrorAction Ignore).PSChildName
