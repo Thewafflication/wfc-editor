@@ -1,0 +1,8 @@
+answer open @WORK@/Sample.vbp
+click frmEditor.mnuOpen
+get frmEditor caption
+get frmEditor.mnuRun enabled
+answer msgbox 1
+click frmEditor.mnuRun
+get frmEditor.txtConsole text
+close frmEditor

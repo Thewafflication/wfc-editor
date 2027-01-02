@@ -1,0 +1,5 @@
+frmEditor.caption = Sample - WFC Editor
+frmEditor.mnuRun.enabled = True
+frmEditor.txtConsole.text = WFC Editor
+Opened Sample.vbp. Double-click a file to edit it.
+Cannot find wfc.exe. Choose it in Tools > Options.

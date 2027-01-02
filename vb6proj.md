@@ -1,7 +1,8 @@
 # vb6proj
 
 The Windows WFC release packages include `vb6proj.exe` and `vb6projw.exe`.
-Both use the `wfcrt.dll` supplied with WFC.
+There they use the `wfcrt.dll` supplied with WFC; those of the `wfc-editor`
+package need nothing else.
 
 **Content type:** Tool guide
 

@@ -3887,6 +3887,9 @@ Private Function Compiler() As String
     Compiler = ResolveCompiler(EditorSetting("Tools", "Wfc", ""))
     If Len(Compiler) = 0 Then
         EditorStatus "Cannot find wfc.exe. Choose it in Tools > Options."
+        Call MsgBox("WFC was not found. Running, building and debugging a project, and the shells, " & _
+            "need it." & vbCrLf & vbCrLf & "Get it from https://github.com/Thewafflication/wfc, or choose " & _
+            "its wfc.exe in Tools > Options.", vbExclamation, "WFC Editor")
     End If
 End Function
 

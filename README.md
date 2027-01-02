@@ -16,7 +16,33 @@ It colors the source and checks it as you type, edits project files, `.frx` and
   this repository that look inside the files of a project, the binary ones too,
   and edit them.
 
-The Windows packages of WFC contain all three programs.
+## Install on its own
+
+The Windows packages of WFC have all three programs already. This is for a PC without
+WFC, to look at projects and edit them.
+Each release is a signed [WPM](https://github.com/Thewafflication/wpm) repository,
+with packages for x86, x64 and ARM64:
+
+```powershell
+curl.exe -LO https://github.com/Thewafflication/wfc-editor/releases/latest/download/wfc-release.public
+wpm trust add wfc-release.public
+wpm repo add https://github.com/Thewafflication/wfc-editor/releases/latest/download
+wpm update
+wpm install wfc-editor
+```
+
+The programs are in a folder of their own:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\WFC Editor\wfceditor.exe"
+```
+
+It adds no command, Start menu entry or file type, and does not touch the copy
+that comes with WFC.
+
+Running, building and debugging a project, and the shells, need
+[WFC](https://github.com/Thewafflication/wfc). The editor says so when it finds
+none, and uses an installed one by itself.
 
 ## Build
 
@@ -44,6 +70,13 @@ WFC's build runs the tests in `tests`. From a WFC build folder:
 ```powershell
 ctest -C Debug -L "editor|vb6proj"
 ```
+
+## Release
+
+`scripts/package.psd1` names the versions of WFC UI, WFC Lint and WFC Git.
+Raise `VERSION`, write `docs/releases/<version>.md`, and push a tag with the
+version. The workflow Release tests, builds, signs and publishes the packages, and
+installs them from the public address. Started by hand it publishes nothing.
 
 ## License
 
