@@ -149,7 +149,7 @@ foreach ($target in 'User', 'Machine') {
     if ($home_) { $wfc = $home_ }
 }
 $env:WFC_HOME = $wfc
-$wfcPackage = (& $Wpm list | Out-String) -match 'wfc-(x86|x64|arm64)-[\d.]+'
+$wfcPackage = (& $Wpm list | Out-String) -match 'wfc-(x86|x64|arm64)-\d+(\.\d+)+'
 $wfcPackage = if ($wfcPackage) { $Matches[0] }
 $wfcFiles = Get-WfcFile
 $beside = Get-Surroundings
